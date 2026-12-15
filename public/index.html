@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lince – compensazione fatture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobrio, da revisore contabile: prima il numero, poi le prove.
+   IDEA: un tavolo di compensazione: le proposte girano tra le aziende, ognuna firma, e solo a firme complete nascono gli atti.
+   PICTURE: la liquidità confermata su lastra gialla + i giri come catene di aziende, ogni anello segnato da OK, rifiuto o attesa.
+   COLOUR and TYPE: bianco, inchiostro #101418, giallo #ffd84a solo sulla cifra chiave, ardesia per gli OK, rosso per i rifiuti; Manrope.
+   LAYOUT: caricamento e generatore in alto, cifre, poi schede: vista azienda, tutte le proposte, debiti residui, documenti. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--mute:light-dark(#56616c,#9aa6b2);--line:light-dark(#dfe4e8,#2a323b);--panel:light-dark(#f3f5f7,#171d24);--y:#ffd84a;--slate:light-dark(#2e6f8e,#7fb6d1);--okbg:light-dark(#e1eef4,#16303d);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe9e7,#3a1c1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:800}
+h2{font-size:22px;margin:0 0 12px;font-weight:700}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.mute,.note{color:var(--mute)}.note{font-size:14px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:24px;display:grid;gap:12px;justify-items:start;background:var(--panel)}
+.drop.on{border-color:var(--slate)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:600 16px Manrope,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink)}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button.no{background:transparent;color:var(--bad);border-color:var(--bad)}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+.btn{position:relative;display:inline-flex;align-items:center}.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.gen{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:4px 20px 16px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 14px}
+.form label,.field{display:grid;gap:4px;font-size:14px;font-weight:600}
+input[type=number],input[type=search],input[type=date],input[list]{font:16px Manrope,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:22px}
+.slab{background:var(--y);color:#101418;border-radius:14px;padding:22px 28px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.slab .big{font-size:clamp(36px,6.5vw,64px);font-weight:800;line-height:1;white-space:nowrap}
+.meter{height:10px;border-radius:6px;background:rgba(16,20,24,.15);overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:#101418}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{border-top:2px solid var(--ink);padding-top:8px}.kpi b{display:block;font-size:28px;line-height:1.1;white-space:nowrap}.kpi span{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);overflow-x:auto;overflow-y:hidden;margin-bottom:20px}
+.tabs button{background:none;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-2px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.cyc{border-bottom:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-weight:600;font-size:14px;overflow-wrap:anywhere;cursor:pointer}
+.node.ok{background:var(--okbg);border-color:var(--slate)}.node.ok::after{content:" ✓";color:var(--slate)}
+.node.no{background:var(--badbg);border-color:var(--bad);text-decoration:line-through}
+.node.me{outline:2px solid var(--ink)}
+.arr{color:var(--slate);font-weight:800}
+.amt{font-weight:800;font-size:20px;white-space:nowrap;text-align:right}
+.meta{font-size:13px;color:var(--mute);grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tag{font-size:13px;font-weight:700;border-radius:20px;padding:2px 10px;white-space:nowrap}
+.tag.wait{background:var(--panel);color:var(--mute)}.tag.done{background:var(--y);color:#101418}.tag.rej{background:var(--badbg);color:var(--bad)}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;display:grid;gap:10px}
+.card.done{border-color:var(--y);box-shadow:inset 6px 0 0 var(--y)}.card.rej{opacity:.7}
+.deal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.deal div{background:var(--panel);border-radius:10px;padding:10px 14px}.deal b{display:block;font-size:20px;white-space:nowrap}.deal span{font-size:14px;color:var(--mute)}
+.co{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:end;margin-bottom:18px}
+.coname{font-size:26px;font-weight:800;line-height:1.1}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.warn{border-left:4px solid var(--bad);padding:8px 14px;background:var(--panel);border-radius:0 8px 8px 0}.warn li{overflow-wrap:anywhere}
+pre{overflow:auto;max-height:420px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;line-height:1.45}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{background:transparent;color:var(--ink);border-color:var(--line)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;max-width:min(560px,92vw);box-shadow:0 8px 30px rgba(0,0,0,.25);transition:opacity .2s}
+.hide{display:none!important}
+#status{font-weight:600}
+a{color:var(--slate)}
+.ov{position:fixed;inset:0;background:rgba(16,20,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ovbox{background:var(--bg);color:var(--ink);border-radius:16px;width:min(860px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ovhead{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.ovbody{overflow:auto;padding:16px 20px;flex:1 1 auto;min-height:0}.ovbody .doc+.doc{margin-top:14px}
+.ovfoot{padding:12px 20px;border-top:1px solid var(--line)}
+.doc{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.doc h3{margin:0;padding:10px 14px;background:var(--panel);font-size:15px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.doc pre{margin:0;border:0;border-radius:0;max-height:none;background:transparent;white-space:pre-wrap}
+.scen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sc{border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:8px;align-content:start}
+.sc.on{border:2px solid var(--ink)}
+.sc .v{font-size:clamp(26px,3.6vw,36px);font-weight:800;line-height:1.1;white-space:nowrap}
+.sc dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0;font-size:14px}.sc dt{color:var(--mute)}.sc dd{margin:0;text-align:right;font-weight:700;white-space:nowrap}
+.copot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.copot div{background:var(--panel);border-radius:10px;padding:12px 14px}.copot b{display:block;font-size:22px;white-space:nowrap}.copot span{font-size:13px;color:var(--mute)}
+.copot .main{background:var(--y);color:#101418}.copot .main span{color:#101418}
+@media(max-width:760px){.scen{grid-template-columns:minmax(0,1fr)}.copot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px;align-self:end}.chk input{width:20px;height:20px}
+.invs{font-size:13px;color:var(--mute);margin:6px 0 0;padding:0;list-style:none}.invs li{overflow-wrap:anywhere}
+.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;font-size:14px;margin-top:8px}.prof b{display:block;font-size:18px}
+@media(max-width:760px){.hero,.co{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.deal{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<section class="band">
+  <h1>Compensazione debiti e crediti tra aziende</h1>
+  <p class="mute">Carica le fatture elettroniche XML: Lince trova i giri chiusi di debiti (A deve a B, B deve a C, C deve ad A) e propone a ogni azienda del giro di compensare. Quando tutte le aziende di un giro danno l'OK, vengono creati i documenti di cessione del credito. Tutto avviene nel tuo browser: le fatture non vengono inviate a nessuno.</p>
+  <div class="drop" id="drop">
+    <div class="btns">
+      <label class="btn">Scegli fatture XML<input type="file" id="fFiles" accept=".xml,text/xml,application/xml" multiple></label>
+      <label class="btn ghost">Scegli una cartella<input type="file" id="fDir" webkitdirectory multiple></label>
+      <button class="ghost" id="reset" disabled>Ricomincia</button>
+    </div>
+    <span class="note">Oppure trascina qui i file o la cartella.</span>
+    <span id="status" aria-live="polite">Nessuna fattura caricata.</span>
+    <div class="btns">
+      <label class="field">Data di riferimento<input type="date" id="refDate"></label>
+      <label class="field">Importo minimo compensabile €<input type="number" id="minAmt" value="100" min="0" step="10" style="max-width:180px"></label>
+      <label class="chk"><input type="checkbox" id="onlyDue" checked> Compensa solo le fatture già scadute a questa data</label>
+    </div>
+  </div>
+  <details class="gen" id="gen"><summary>Genera un pacchetto di prova per la dimostrazione</summary>
+    <p class="note">Simula le fatture ancora aperte di un tessuto di imprese tarato sui dati italiani, con aziende inventate (partite IVA fittizie che iniziano con 99, nomi "Azienda Demo"). Settori e dimensioni seguono ISTAT: il 95% sono microimprese, ma le grandi pesano molto di più. Le fatture seguono le filiere dentro distretti. I tempi di pagamento seguono Cerved e CRIBIS: meno della metà delle fatture è pagata puntuale, le grandi aziende pagano più tardi e una piccola parte va oltre i 90 giorni di ritardo. Una fattura è nel pacchetto solo se alla data di riferimento non risulta ancora pagata. Stesso numero di partenza, stesso pacchetto. <a href="#fonti" id="srcLink">Fonti e ipotesi</a></p>
+    <div class="hide note" id="fonti"><ul>
+      <li>Imprese per dimensione e settore, valore aggiunto: <a href="https://www.istat.it/storage/ASI/2025/capitoli/C14.pdf">ISTAT, Annuario statistico italiano 2025, cap. 14</a> (dati 2022).</li>
+      <li>Imprese del commercio: <a href="https://www.istat.it/storage/ASI/2025/capitoli/C22.pdf">ISTAT, Annuario 2025, cap. 22</a> (1,01 milioni di imprese nel 2023).</li>
+      <li>Giorni medi di pagamento per dimensione: <a href="https://www.teleborsa.it/News/2026/04/13/cerved-calano-i-tempi-di-pagamento-delle-imprese-51.html">Osservatorio pagamenti Cerved, 2025</a>.</li>
+      <li>Pagamenti puntuali e ritardi oltre 90 giorni per dimensione: <a href="https://finanzab2b.it/ritardi-pagamenti-cribis/">Studio pagamenti CRIBIS, 4° trimestre 2025</a>.</li>
+      <li>Energia (ipotesi): una multiutility locale per distretto, bolletta mensile per ogni azienda (circa 180 € al mese per una microimpresa, cresce con la dimensione), scadenza a 20 giorni con addebito diretto; le multiutility comprano soprattutto da impiantisti, edili e servizi.</li>
+      <li>Carburante (ipotesi): distributori locali indipendenti, due per distretto, con fattura riepilogativa a fine mese pagata a 30 o 60 giorni fine mese. Li usano il 60% delle imprese edili, circa il 35–40% di servizi, commercio e materie prime, il 30% del resto, di più nel distretto agroalimentare; consumi più alti per edilizia, trasporti e commercio. Le carte carburante delle grandi compagnie sono escluse: si pagano subito e non creano giri. I distributori comprano officine, manutenzione e trasporti.</li>
+      <li>Ipotesi senza fonte diretta: flussi tra settori, quota di acquisti nel distretto, distribuzione e tipico degli importi, distribuzione delle aziende tra i distretti.</li>
+    </ul></div>
+    <div class="form">
+      <label>Fatture aperte nel pacchetto<input type="number" id="gN" value="10000" min="10" max="200000" step="1000"></label>
+      <label>Aziende<input type="number" id="gA" value="2000" min="10" max="50000" step="100"></label>
+      <label>Distretti (1–8)<input type="number" id="gD" value="6" min="1" max="8" step="1"></label>
+      <label>Acquisti dentro il distretto %<input type="number" id="gIn" value="75" min="0" max="100" step="5"></label>
+      <label>Importo tipico €<input type="number" id="gMed" value="900" min="10" step="100"></label>
+      <label>Fornitori di energia per distretto (0 = nessuno)<input type="number" id="gEn" value="1" min="0" max="5" step="1"></label>
+      <label>Distributori di carburante per distretto (0 = nessuno)<input type="number" id="gFu" value="2" min="0" max="10" step="1"></label>
+      <label>Numero di partenza<input type="number" id="gSeed" value="2026" min="0" step="1"></label>
+    </div>
+    <div class="btns"><button id="gRun">Genera e calcola</button><button class="ghost" id="gZip" disabled>Scarica il pacchetto XML (.zip)</button></div>
+    <p class="note" id="gMsg" aria-live="polite"></p>
+    <div class="prof" id="gProf"></div>
+  </details>
+
+  <div id="result-top"></div>
+  <div class="hero hide" id="hero">
+    <div class="slab">
+      <span>Liquidità sbloccata con le compensazioni approvate</span>
+      <span class="big" id="kOk">€ 0,00</span>
+      <span id="kOkOf">su € 0,00 proposti</span>
+      <div class="meter"><i id="kBar" style="width:0%"></i></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b id="kAll">0</b><span>proposte di compensazione</span></div>
+      <div class="kpi"><b id="kDone">0</b><span>approvate da tutti: documenti creati</span></div>
+      <div class="kpi"><b id="kWait">0</b><span>in attesa di OK</span></div>
+      <div class="kpi"><b id="kRej">0</b><span>rifiutate</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band hide" id="secScen" style="padding-top:0">
+  <h2>Quanto si può sbloccare: due scenari a confronto</h2>
+  <div class="scen" id="scen"></div>
+</section>
+
+<section class="band hide" id="secErr">
+  <div class="warn"><h2>Fatture non lette</h2><p>Questi file sono stati scartati e non entrano nel calcolo:</p><ul id="errList"></ul></div>
+</section>
+
+<section class="band hide" id="secMain">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-v="azienda">Vista azienda</button>
+    <button role="tab" data-v="proposte">Tutte le proposte</button>
+    <button role="tab" data-v="residui">Debiti residui</button>
+    <button role="tab" data-v="documenti">Documenti di cessione</button>
+  </div>
+
+  <div data-view="azienda">
+    <div class="co">
+      <div><span class="note">Stai guardando il cruscotto di</span><div class="coname" id="coName"></div><span class="note" id="coSub"></span></div>
+      <label class="field">Cambia azienda<input list="coList" id="coPick" placeholder="Partita IVA o nome" autocomplete="off"></label>
+      <datalist id="coList"></datalist>
+    </div>
+    <div class="copot" id="coPot"></div>
+    <div class="btns" style="margin-bottom:16px"><button class="ghost sm" id="coAll">Accetta tutte le proposte in attesa</button><button class="ghost sm" id="coDocs">Visualizza i miei documenti</button></div>
+    <div class="seg" id="coFilter" style="margin-bottom:14px"></div>
+    <div id="coCards"></div>
+  </div>
+
+  <div data-view="proposte">
+    <p class="note">Ogni catena va letta così: ogni azienda deve alla successiva, l'ultima deve alla prima. L'importo è quanto si cancella da ciascun passaggio. Gli anelli con ✓ hanno già dato l'OK; tocca un'azienda per aprire il suo cruscotto.</p>
+    <div class="filters">
+      <div class="seg" id="pFilter"><button data-f="all" aria-pressed="true">Tutte</button><button data-f="wait">In attesa</button><button data-f="done">Approvate</button><button data-f="rej">Rifiutate</button></div>
+      <label class="field" style="flex:1 1 220px">Cerca azienda<input type="search" id="pSearch" placeholder="Partita IVA o nome"></label>
+    </div>
+    <div class="btns" style="margin-bottom:8px"><span class="note">Simulazione per la demo:</span><button class="ghost sm" id="simAll">Tutte le aziende accettano</button><button class="ghost sm" id="simRand">Risposte casuali (ogni azienda rifiuta 1 volta su 50)</button><button class="ghost sm" id="simReset">Azzera le risposte</button></div>
+    <p class="note" id="pNote"></p>
+    <div id="pList"></div>
+  </div>
+
+  <div data-view="residui">
+    <p class="note">Ogni fattura aperta con quanto è già stato compensato nei giri approvati e quanto resta da pagare normalmente. Le fatture non ancora scadute, se escluse, non vengono toccate.</p>
+    <div class="filters"><label class="field" style="flex:1 1 220px">Cerca azienda o numero di fattura<input type="search" id="rSearch" placeholder="Partita IVA, nome o numero"></label><button class="ghost" id="dlInv">Scarica la situazione delle fatture (.csv)</button></div>
+    <p class="note" id="rNote"></p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Fattura</th><th>Emessa da</th><th>Intestata a</th><th>Scadenza</th><th class="n">Importo</th><th class="n">Compensato</th><th class="n">Da pagare</th></tr></thead><tbody id="resBody"></tbody></table></div>
+  </div>
+
+  <div data-view="documenti">
+    <p>I documenti esistono solo per i giri in cui tutte le aziende hanno dato l'OK. Sono bozze da far verificare a un professionista prima dell'uso.</p>
+    <div class="btns">
+      <button id="dlCsv">Scarica MASTER_LEDGER_COMPENSAZIONI.csv</button>
+      <button class="ghost" id="dlCert">Scarica tutti i certificati (.txt)</button>
+      <button class="ghost" id="cpCsv">Copia registro</button>
+    </div>
+    <p class="note" id="outMsg" aria-live="polite"></p>
+    <details open><summary>Registro delle cessioni</summary>
+      <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Match</th><th>Transfer</th><th>Debitore</th><th>Creditore</th><th class="n">Importo</th><th>Pos.</th></tr></thead><tbody id="ledBody"></tbody></table></div>
+    </details>
+    <details><summary>Testo degli ultimi certificati</summary><pre id="certPre"></pre></details>
+  </div>
+</section>
+</main>
+<div class="ov hide" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="ovbox">
+    <div class="ovhead"><div><h2 id="ovT" style="margin:0"></h2><span class="note" id="ovS"></span></div><button class="ghost sm" id="ovX">Chiudi</button></div>
+    <div class="ovbody" id="ovB"></div>
+    <div class="btns ovfoot"><button class="ghost sm" id="ovDl">Scarica come .txt</button><button class="ghost sm" id="ovCp">Copia il testo</button><span class="note" id="ovM" aria-live="polite"></span></div>
+  </div>
+</div>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>'€ '+n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const it=n=>n.toLocaleString('it-IT');
+const pyFloat=x=>Number.isInteger(x)?x+'.0':String(x);
+const pad=n=>String(n).padStart(2,'0');
+const stamp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const fmt2=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+// MD5, per avere gli stessi ID di cancella_debiti.py
+const md5=s=>{const r=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  const k=[];for(let i=0;i<64;i++)k[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+  const b=new TextEncoder().encode(s),n=(((b.length+8)>>6)+1)*16,w=new Uint32Array(n);
+  for(let i=0;i<b.length;i++)w[i>>2]|=b[i]<<((i%4)*8);
+  w[b.length>>2]|=0x80<<((b.length%4)*8);w[n-2]=b.length*8;
+  let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+  for(let j=0;j<n;j+=16){let A=a0,B=b0,C=c0,D=d0;
+    for(let i=0;i<64;i++){let F,g;
+      if(i<16){F=(B&C)|(~B&D);g=i}else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)%16}else if(i<48){F=B^C^D;g=(3*i+5)%16}else{F=C^(B|~D);g=(7*i)%16}
+      F=(F+A+k[i]+w[j+g])>>>0;A=D;D=C;C=B;B=(B+((F<<r[i])|(F>>>(32-r[i]))))>>>0}
+    a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0}
+  return [a0,b0,c0,d0].map(x=>[0,1,2,3].map(i=>((x>>>(i*8))&255).toString(16).padStart(2,'0')).join('')).join('')};
+
+// Lettura fattura: stessa logica di estrai_dati_da_xml, più il nome dell'azienda
+const first=(root,tag)=>root?root.getElementsByTagNameNS('*',tag)[0]||null:null;
+const txt=(root,tag)=>{const n=first(root,tag);return n?n.textContent.trim():''};
+const piva=node=>{if(!node)return'Sconosciuto';
+  let v=`${txt(node,'IdPaese')}${txt(node,'IdCodice')}`.trim().toUpperCase();
+  if(!v)v=txt(node,'CodiceFiscale').toUpperCase();
+  return v||'Sconosciuto'};
+const nome=node=>node?(txt(node,'Denominazione')||`${txt(node,'Nome')} ${txt(node,'Cognome')}`.trim()):'';
+const parseInvoice=text=>{const doc=new DOMParser().parseFromString(text,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw new Error('XML non valido');
+  const cp=first(doc,'CedentePrestatore'),cc=first(doc,'CessionarioCommittente');
+  const t=first(doc,'ImportoTotaleDocumento');const imp=t?parseFloat(t.textContent):0;
+  if(Number.isNaN(imp))throw new Error('ImportoTotaleDocumento non è un numero');
+  const date=txt(doc,'Data').slice(0,10),scad=[...doc.getElementsByTagNameNS('*','DataScadenzaPagamento')].map(n=>n.textContent.trim().slice(0,10)).sort().pop()||'';
+  return {deb:piva(cc),cred:piva(cp),imp,noAmount:!t,nDeb:nome(cc),nCred:nome(cp),num:txt(doc,'Numero'),date,due:scad||date}};
+
+// Il calcolo dei giri avviene sul server (/api/compensa): l'algoritmo non è nel browser.
+const run=async(invoices,minAmt=0)=>{const co=[],ix=new Map();const id=p=>{let k=ix.get(p);if(k===undefined){k=co.length;ix.set(p,k);co.push(p)}return k};
+  const inv=invoices.map(v=>[id(v.deb),id(v.cred),v.imp,v.num,v.date]);
+  let r;try{r=await fetch('/api/compensa',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({co,inv,min:minAmt}),credentials:'same-origin',redirect:'manual'})}
+  catch(e){throw new Error('server non raggiungibile o sessione scaduta: ricarica la pagina')}
+  if(r.type==='opaqueredirect'||r.status===0)throw new Error('sessione scaduta: ricarica la pagina e accedi di nuovo');
+  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(m||(r.status===503||r.status===500?'calcolo troppo pesante per il server':'errore '+r.status))}
+  const d=await r.json();
+  return {cycles:d.cycles.map(([id,n,imp,al])=>({id,nodi:n.map(k=>co[k]),imp,alloc:al.map(a=>a.map(([k,use])=>({inv:invoices[k],use}))),ans:new Map(),ts:null,docs:null}))}};
+
+// Documenti di un giro approvato: stesso testo e stessi ID di cancella_debiti.py
+const dIt=d=>d?`${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`:'';
+const invLine=a=>`n. ${a.inv.num||'s.n.'}${a.inv.date?' del '+dIt(a.inv.date):''}: ${eur(a.use)} su ${eur(a.inv.imp)}`;
+const invRef=al=>al.map(a=>`${a.inv.num||'s.n.'}:${a.use.toFixed(2)}`).join('|');
+const docsFor=c=>{const ts=c.ts,n=c.nodi.length,min=c.imp;
+  return c.nodi.map((deb,i)=>{const cred=c.nodi[(i+1)%n];
+    const idt=`TRS-${md5(`${c.id}${deb}${cred}${pyFloat(min)}`).slice(0,6).toUpperCase()}`;
+    const dAl=c.alloc[i],cAl=c.alloc[(i+1)%n],nx=c.nodi[(i+2)%n];
+    return {row:[ts,c.id,idt,deb,cred,min.toFixed(2),`${i+1}/${n}`,invRef(dAl)],name:`${c.id}/CESSIONE_${deb.slice(-4)}_VERSO_${cred.slice(-4)}.txt`,deb,cred,text:
+`BOZZA GENERATA DA LINCE: da verificare con un professionista prima dell'uso.
+======================================================================
+         CERTIFICATO DI CESSIONE E COMPENSAZIONE (Art. 1241 c.c.)
+         Rif. Match Globale: ${c.id} | ID Cessione: ${idt}
+======================================================================
+DATA OPERAZIONE: ${ts}
+CEDENTE (Creditore): ${cred}${names.get(cred)?' – '+names.get(cred):''}
+CESSIONARIO (Debitore): ${deb}${names.get(deb)?' – '+names.get(deb):''}
+VALORE DELLA CESSIONE: € ${fmt2(min)}
+
+DESCRIZIONE: In forza del rilevamento di una catena circolare di debiti
+composta da ${n} operatori, il Cedente trasferisce al Cessionario
+il credito vantato verso il nodo successivo del ciclo, finalizzato
+all'estinzione del debito che il Cessionario ha verso il nodo precedente.
+
+DEBITO ESTINTO (fatture emesse da ${cred} a ${deb}):
+${dAl.map(a=>'  - '+invLine(a)).join('\n')}
+CREDITO CEDUTO (fatture emesse da ${cred} a ${nx}):
+${cAl.map(a=>'  - '+invLine(a)).join('\n')}
+
+APPROVAZIONI: tutte le ${n} aziende del giro hanno dato il proprio OK.
+
+CONDIZIONI: La cessione avviene pro-soluto ed ha efficacia estintiva
+immediata della partita contabile.
+======================================================================`}})};
+
+// Stato
+let cf='todo',scen={},loaded=[],errors=[],R=null,pack=null,me=null,view='azienda',pf='all',names=new Map(),info=new Map(),byCo=new Map(),allInv=[];
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+$('refDate').value=todayISO();
+const MAX=300;
+const status=c=>{let ok=0;for(const v of c.ans.values()){if(v==='no')return'rej';ok++}return ok===c.nodi.length?'done':'wait'};
+const okCount=c=>[...c.ans.values()].filter(v=>v==='ok').length;
+const label=p=>names.get(p)?`${names.get(p)} (${p})`:p;
+const short=p=>names.get(p)||p;
+let toastT;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hide'),3500)};
+
+const answer=(c,co,v)=>{const before=status(c);c.ans.set(co,v);const after=status(c);
+  if(after==='done'&&before!=='done'){c.ts=stamp(new Date());c.docs=docsFor(c);return 'done'}
+  return after};
+
+// Disegno
+const chain=c=>[...c.nodi,c.nodi[0]].map(n=>{const a=c.ans.get(n);
+  return `<span class="node ${a||''} ${n===me?'me':''}" title="${esc(label(n))}">${esc(short(n))}</span>`}).join('<span class="arr">→</span>');
+const tag=c=>{const s=status(c);return s==='done'?'<span class="tag done">Approvata: documenti creati</span>':s==='rej'?'<span class="tag rej">Rifiutata</span>':`<span class="tag wait">${okCount(c)} OK su ${c.nodi.length}</span>`};
+
+const drawHero=()=>{const cs=R.cycles;let tot=0,ok=0,d=0,w=0,r=0;
+  for(const c of cs){tot+=c.imp;const s=status(c);if(s==='done'){ok+=c.imp;d++}else if(s==='rej')r++;else w++}
+  $('kOk').textContent=eur(ok);$('kOkOf').textContent=`su ${eur(tot)} proposti`;$('kBar').style.width=(tot?ok/tot*100:0)+'%';
+  $('kAll').textContent=it(cs.length);$('kDone').textContent=it(d);$('kWait').textContent=it(w);$('kRej').textContent=it(r)};
+
+const invList=al=>`<ul class="invs">${al.slice(0,4).map(a=>`<li>${esc(invLine(a))}</li>`).join('')}${al.length>4?`<li>…e altre ${al.length-4} fatture</li>`:''}</ul>`;
+const drawScen=()=>{const only=$('onlyDue').checked,tot=allInv.reduce((a,v)=>a+v.imp,0);
+  const card=(k,title,sub)=>{const x=scen[k];if(!x)return'';const on=(k==='due')===only;
+    return `<div class="sc ${on?'on':''}"><h3>${title}</h3><span class="note">${sub}</span><span class="v">${eur(x.liq)}</span><span class="note">liquidità sbloccabile se tutte le aziende accettano, giri da almeno ${eur(Math.max(0,+$('minAmt').value||0))}</span>
+    <dl><dt>Giri di compensazione</dt><dd>${it(x.n)}</dd><dt>Fatture considerate</dt><dd>${it(x.inv)} su ${it(allInv.length)}</dd><dt>Debiti cancellati in totale (somma su tutti i passaggi)</dt><dd>${eur(x.canc)}</dd><dt>Quota dell'importo aperto</dt><dd>${tot?Math.round(x.canc/tot*1000)/10:0}%</dd></dl>
+    ${on?(okSum()?`<span class="tag done">Scenario attivo: confermati ${eur(okSum())}</span>`:'<span class="tag wait">Scenario attivo nel cruscotto</span>'):`<button class="ghost sm" data-scen="${k}">Usa questo scenario nel cruscotto</button>`}</div>`};
+  $('scen').innerHTML=card('due','Solo fatture già scadute',`scadute al ${dIt($('refDate').value)}`)+card('all','Anche le fatture non ancora scadute','compensate alla loro scadenza')};
+const okSum=()=>R?R.cycles.reduce((a,c)=>a+(status(c)==='done'?c.imp:0),0):0;
+const drawCompany=()=>{if(!me){$('coName').textContent='Nessuna azienda con proposte';$('coSub').textContent='';$('coCards').innerHTML='<p>Con queste fatture non ci sono giri chiusi da compensare.</p>';$('coAll').disabled=$('coDocs').disabled=true;return}
+  const list=(byCo.get(me)||[]).map(i=>R.cycles[i]);
+  $('coName').textContent=names.get(me)||me;
+  const inf=info.get(me);$('coSub').textContent=`${names.get(me)?me+' · ':''}${inf?inf+' · ':''}${list.length} proposte di compensazione`;
+  const grp=c=>{const s=status(c);return s==='wait'?(c.ans.has(me)?'others':'todo'):s};
+  const F=[['todo','Da approvare'],['others','In attesa delle altre'],['done','Approvate: documenti creati'],['rej','Rifiutate'],['all','Tutte']];
+  const cnt=k=>k==='all'?list.length:list.filter(c=>grp(c)===k).length;
+  $('coFilter').innerHTML=F.map(([k,t])=>`<button class="sm" data-cf="${k}" aria-pressed="${k===cf}">${t} (${it(cnt(k))})</button>`).join('');
+  const order={todo:0,others:1,done:2,rej:3};
+  const shown=list.filter(c=>cf==='all'||grp(c)===cf).sort((a,b)=>(order[grp(a)]-order[grp(b)])||(b.imp-a.imp));
+  const sumBy=f=>list.reduce((a,c)=>a+(f(c)?c.imp:0),0);
+  const pot=sumBy(()=>true),okv=sumBy(c=>status(c)==='done'),wv=sumBy(c=>status(c)==='wait'),rv=sumBy(c=>status(c)==='rej');
+  const myDebt=allInv.reduce((a,v)=>a+(v.deb===me&&v.ok?v.imp:0),0),myCred=allInv.reduce((a,v)=>a+(v.cred===me&&v.ok?v.imp:0),0);
+  $('coPot').innerHTML=list.length?`<div class="main"><b>${eur(pot)}</b><span>puoi sbloccare: debiti chiusi senza pagare, crediti incassati senza attendere</span></div><div><b>${eur(okv)}</b><span>già confermati</span></div><div><b>${eur(wv)}</b><span>in attesa di OK</span></div><div><b>${myDebt?Math.round(pot/myDebt*100):0}%</b><span>dei tuoi debiti compensabili (${eur(myDebt)})${rv?` · rifiutati ${eur(rv)}`:''}</span></div>`:'';
+  $('coAll').disabled=!list.some(c=>status(c)==='wait'&&!c.ans.has(me));
+  $('coDocs').disabled=!list.some(c=>status(c)==='done');
+  $('coCards').innerHTML=shown.length?shown.slice(0,MAX).map(c=>{const i=c.nodi.indexOf(me),n=c.nodi.length,next=c.nodi[(i+1)%n],prev=c.nodi[(i-1+n)%n],s=status(c),mine=c.ans.get(me);
+    return `<div class="card ${s}" data-id="${esc(c.id)}">
+      <div class="cyc" style="border:0;padding:0"><div><h3>Compensazione con ${n-1} ${n-1===1?'azienda':'aziende'}</h3><span class="note">${esc(c.id)}</span></div><div class="amt">${eur(c.imp)}</div></div>
+      <div class="deal"><div><span>Il tuo debito che si estingue, verso</span><b>${eur(c.imp)}</b><span>${esc(label(next))}</span>${invList(c.alloc[i])}</div><div><span>Il tuo credito che cedi, verso</span><b>${eur(c.imp)}</b><span>${esc(label(prev))}</span>${invList(c.alloc[(i-1+n)%n])}</div></div>
+      <div class="chain">${chain(c)}</div>
+      <div class="btns">${tag(c)}${s==='wait'&&!mine?`<button class="sm" data-a="ok">Do l'OK</button><button class="sm no" data-a="no">Rifiuto</button>`:''}${s==='wait'&&mine==='ok'?'<span class="note">Hai dato l\'OK: si attendono le altre aziende.</span><button class="ghost sm" data-a="sim">Simula gli OK delle altre</button>':''}${s==='done'?'<button class="ghost sm" data-a="doc">Vedi i documenti</button>':''}</div>
+    </div>`}).join('')+(shown.length>MAX?`<p class="note">…e altre ${it(shown.length-MAX)} proposte più piccole.</p>`:''):(list.length?'<p>Nessuna proposta in questo gruppo.</p>':'<p>Nessuna proposta di compensazione per questa azienda: non fa parte di nessun giro chiuso.</p>')};
+
+const drawProposals=()=>{const q=$('pSearch').value.trim().toLowerCase();
+  let list=R.cycles.filter(c=>(pf==='all'||status(c)===pf)&&(!q||c.nodi.some(n=>n.toLowerCase().includes(q)||(names.get(n)||'').toLowerCase().includes(q))));
+  list=[...list].sort((a,b)=>b.imp-a.imp);
+  $('pNote').textContent=`${it(list.length)} proposte${list.length>MAX?`, mostro le ${MAX} più grandi`:''}.`;
+  $('pList').innerHTML=list.slice(0,MAX).map(c=>`<div class="cyc" data-id="${esc(c.id)}"><div class="chain">${chain(c)}</div><div class="amt">${eur(c.imp)}</div><div class="meta">${tag(c)}<span>${esc(c.id)} · ${c.nodi.length} aziende</span>${status(c)==='wait'?'<button class="ghost sm" data-a="sim">Simula gli OK mancanti</button>':''}</div></div>`).join('')||'<p>Nessuna proposta con questi filtri.</p>'};
+
+const usedMap=()=>{const u=new Map();for(const c of R.cycles)if(status(c)==='done')for(const al of c.alloc)for(const a of al)u.set(a.inv,(u.get(a.inv)||0)+a.use);return u};
+const drawResidual=()=>{const u=usedMap(),q=$('rSearch').value.trim().toLowerCase();
+  let rows=allInv.map(v=>({v,used:u.get(v)||0})).map(r=>({...r,left:Math.max(0,r.v.imp-r.used)}));
+  const tot=rows.reduce((s,r)=>s+r.left,0),comp=rows.reduce((s,r)=>s+r.used,0);
+  if(q)rows=rows.filter(({v})=>[v.deb,v.cred,names.get(v.deb)||'',names.get(v.cred)||'',String(v.num)].some(x=>x.toLowerCase().includes(q)));
+  rows.sort((a,b)=>b.used-a.used||b.left-a.left);
+  $('rNote').textContent=`${it(allInv.length)} fatture aperte: compensati ${eur(comp)}, restano da pagare ${eur(tot)}.${q?` ${it(rows.length)} corrispondono alla ricerca.`:''}${rows.length>MAX?` Mostro le prime ${MAX}: prima quelle toccate dalle compensazioni.`:''}`;
+  $('resBody').innerHTML=rows.slice(0,MAX).map(({v,used,left})=>`<tr><td>${esc(v.num||'s.n.')}${v.ok?'':' <span class="tag wait">non scaduta</span>'}</td><td>${esc(label(v.cred))}</td><td>${esc(label(v.deb))}</td><td>${esc(dIt(v.due))}</td><td class="n">${eur(v.imp)}</td><td class="n">${used?eur(used):'–'}</td><td class="n">${eur(left)}</td></tr>`).join('')||'<tr><td colspan="7">Nessuna fattura.</td></tr>'};
+
+const doneDocs=()=>R?R.cycles.filter(c=>c.docs).sort((a,b)=>a.ts<b.ts?-1:a.ts>b.ts?1:0).flatMap(c=>c.docs):[];
+const drawDocs=()=>{const d=doneDocs();
+  $('ledBody').innerHTML=d.length?d.slice(-MAX).reverse().map(({row:x})=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(label(x[3]))}</td><td>${esc(label(x[4]))}</td><td class="n">${eur(+x[5])}</td><td>${esc(x[6])}</td></tr>`).join('')+(d.length>MAX?`<tr><td colspan="7">…altre ${it(d.length-MAX)} righe nel file scaricato.</td></tr>`:''):'<tr><td colspan="7">Nessun documento ancora: servono tutti gli OK di almeno un giro.</td></tr>';
+  $('certPre').textContent=d.length?d.slice(-10).reverse().map(c=>`### ${c.name}\n${c.text}\n`).join('\n'):'Nessun certificato ancora.';
+  for(const id of ['dlCsv','dlCert','cpCsv'])$(id).disabled=!d.length};
+
+const drawView=()=>{for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===view);
+  for(const v of document.querySelectorAll('[data-view]'))v.classList.toggle('hide',v.dataset.view!==view);
+  if(!R)return;({azienda:drawCompany,proposte:drawProposals,residui:drawResidual,documenti:drawDocs})[view]()};
+const refresh=()=>{if(R){drawHero();drawScen();drawView()}};
+const go=v=>{if(location.hash.slice(1)!==v)location.hash=v;view=v;drawView()};
+const pickCompany=co=>{me=co;cf='todo';$('coPick').value='';go('azienda');refresh()};
+
+let seq=0;
+const compute=async()=>{const has=loaded.length>0,my=++seq;
+  $('reset').disabled=!has&&!errors.length;
+  $('status').textContent=has?`${it(loaded.length)} fatture lette${errors.length?`, ${errors.length} scartate`:''}.`:(errors.length?`Nessuna fattura valida, ${errors.length} scartate.`:'Nessuna fattura caricata.');
+  $('secErr').classList.toggle('hide',!errors.length);
+  $('errList').innerHTML=errors.slice(0,200).map(e=>`<li><b>${esc(e.name)}</b>: ${esc(e.msg)}</li>`).join('')+(errors.length>200?`<li>…e altri ${errors.length-200}.</li>`:'');
+  const ref=$('refDate').value||todayISO(),only=$('onlyDue').checked,minA=Math.max(0,+$('minAmt').value||0);
+  allInv=loaded;for(const v of loaded)v.ok=!only||!v.due||v.due<=ref;
+  const elig=loaded.filter(v=>v.ok);
+  const stat=(R2,inv)=>({n:R2.cycles.length,liq:R2.cycles.reduce((a,c)=>a+c.imp,0),canc:R2.cycles.reduce((a,c)=>a+c.imp*c.nodi.length,0),open:inv.reduce((a,v)=>a+v.imp,0),inv:inv.length});
+  let R1=null;const base=$('status').textContent;
+  if(has){const dueL=loaded.filter(v=>!v.due||v.due<=ref);
+    // si calcola prima lo scenario non attivo, poi quello attivo (che assegna le fatture ai giri)
+    const other=only?loaded:dueL;$('status').textContent=base+' Calcolo dei giri in corso…';
+    try{const [R0,Ra]=await Promise.all([run(other,minA),run(elig,minA)]);if(my!==seq)return;scen={[only?'all':'due']:stat(R0,other)};R1=Ra}
+    catch(e){if(my!==seq)return;R=null;$('status').textContent=base+' Calcolo non riuscito: '+e.message+'.';for(const id of ['hero','secMain','secScen'])$(id).classList.add('hide');return}
+    $('status').textContent=base}
+  if(has)$('status').textContent+=only?` Scadute al ${dIt(ref)} e quindi compensabili: ${it(elig.length)}.`:' Tutte le fatture sono compensabili.';
+  R=R1;
+  if(R)scen[only?'due':'all']=stat(R,elig);
+  for(const id of ['hero','secMain','secScen'])$(id).classList.toggle('hide',!has);
+  if(!R)return;
+  byCo=new Map();R.cycles.forEach((c,i)=>{for(const n of c.nodi){if(!byCo.has(n))byCo.set(n,[]);byCo.get(n).push(i)}});
+  const cos=[...byCo].sort((a,b)=>b[1].length-a[1].length);
+  me=cos[0]?.[0]||null;
+  $('coList').innerHTML=cos.slice(0,3000).map(([p,l])=>`<option value="${esc(p)}">${esc((names.get(p)?names.get(p)+' · ':'')+l.length+' proposte')}</option>`).join('');
+  refresh()};
+
+// Caricamento file
+const addFiles=async list=>{const files=[...list].filter(f=>/\.xml$/i.test(f.name));
+  if(!files.length){$('status').textContent='Nessun file .xml tra quelli scelti.';return}
+  if(pack){pack=null;loaded=[];names=new Map();info=new Map();$('gProf').innerHTML='';$('gZip').disabled=true}
+  let i=0;
+  for(const f of files){const name=f.webkitRelativePath||f.name;
+    if(i++%500===0){$('status').textContent=`Lettura… ${it(i-1)} di ${it(files.length)}`;await new Promise(r=>setTimeout(r))}
+    try{const inv=parseInvoice(await f.text());loaded.push(inv);
+      if(inv.nDeb&&!names.has(inv.deb))names.set(inv.deb,inv.nDeb);if(inv.nCred&&!names.has(inv.cred))names.set(inv.cred,inv.nCred);
+      if(inv.noAmount)errors.push({name,msg:'manca ImportoTotaleDocumento, contata come € 0'})}
+    catch(e){errors.push({name,msg:e.message||'errore di lettura'})}}
+  compute()};
+$('fFiles').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+$('fDir').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+$('refDate').addEventListener('change',()=>{if(loaded.length){compute();toast('Ricalcolato con la nuova data: le risposte sono state azzerate.')}});
+$('minAmt').addEventListener('change',()=>{if(loaded.length){compute();toast(`Ricalcolato con importo minimo ${eur(Math.max(0,+$('minAmt').value||0))}: le risposte sono state azzerate.`)}});
+$('onlyDue').addEventListener('change',()=>{if(loaded.length){compute();toast('Ricalcolato: le risposte sono state azzerate.')}});
+$('reset').addEventListener('click',()=>{loaded=[];errors=[];pack=null;names=new Map();info=new Map();$('gProf').innerHTML='';$('gZip').disabled=true;compute()});
+const drop=$('drop');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('on')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('on'));
+drop.addEventListener('drop',async e=>{e.preventDefault();drop.classList.remove('on');
+  const out=[];const walk=async en=>{if(!en)return;if(en.isFile){out.push(await new Promise((ok,ko)=>en.file(ok,ko)))}else if(en.isDirectory){const rd=en.createReader();for(;;){const batch=await new Promise((ok,ko)=>rd.readEntries(ok,ko));if(!batch.length)break;for(const b of batch)await walk(b)}}};
+  const items=[...(e.dataTransfer.items||[])];
+  if(items.length&&items[0].webkitGetAsEntry){for(const en of items.map(i=>i.webkitGetAsEntry()))await walk(en)}else out.push(...e.dataTransfer.files);
+  addFiles(out)});
+
+// Generatore di pacchetti di prova
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// Quote di imprese: ISTAT, Annuario statistico 2025 cap. 14 (dati 2022) e cap. 22 (commercio, 2023). Ripartizione dell'industria nei tre stadi: stima.
+const SECT=[['M','Industria: materie prime e semilavorati',.025],['C','Industria: componenti e lavorazioni',.035],['P','Industria: prodotto finito',.025],['K','Costruzioni',.118],['D','Commercio',.225],['S','Altri servizi alle imprese',.572]];
+// Peso economico per settore = quota di valore aggiunto / quota di imprese (ISTAT 2022): industria 35,9/8,5; costruzioni 8,4/11,8; servizi 55,7/79,7
+const SECTW={M:4.22,C:4.22,P:4.22,K:.71,D:.70,S:.70};
+// Classi dimensionali ISTAT 2022: quota di imprese e valore aggiunto medio relativo (0-9 = 1)
+const SIZE=[['micro (0-9 addetti)',.949,1],['piccola (10-49)',.044,16.2],['media (50-249)',.006,104],['grande (250+)',.001,1202]];
+// Pagamenti per classe del cliente. Puntuali e ritardi oltre 90 giorni: CRIBIS, 4° trim. 2025 (oltre 90 gg: micro 4,8%, grandi 1,6%, totale 4,1%; piccole e medie stimate). Termini scelti per riprodurre i giorni medi di pagamento Cerved 2025 (micro 50, piccole 57, medie 63, grandi 73).
+const PAY=[{t:[.95,.05,0],ok:.443,g90:.048},{t:[.72,.27,.01],ok:.421,g90:.041},{t:[.55,.41,.04],ok:.363,g90:.035},{t:[.25,.55,.20],ok:.214,g90:.016}];
+// Flussi tra settori (chi vende → a chi): stima sulla struttura delle filiere, non da tavole ISTAT.
+const FLOW={M:{C:3,P:2,K:2,M:.5,S:.2},C:{P:4,C:1,K:.8,D:.3},P:{D:4,P:.5,K:.6,S:.3,C:.3},K:{S:1,P:.6,D:.6,C:.4,M:.3,K:1},D:{P:1,C:1,K:1.2,D:1.5,S:1,M:.4},S:{M:1,C:1,P:1,K:1,D:1,S:1.5}};
+// Energia (ipotesi): poche multiutility locali, una o più per distretto. Tutti pagano una bolletta mensile; le multiutility comprano lavori e servizi
+// soprattutto da impiantisti ed edili (K), servizi (S) e un po' di componenti (C) del proprio distretto. Bollette pagate quasi sempre puntuali (addebito diretto).
+const FLOW_E={K:.5,S:.35,C:.08};
+// Carburante (ipotesi): distributori locali indipendenti (non le carte delle grandi compagnie, che si pagano subito e non comprano sul territorio).
+// Fattura riepilogativa mensile a 30-60 gg; quota di clienti e consumi più alti dove ci sono molti mezzi. I distributori comprano officine, manutenzione e trasporti.
+const FLOW_F={S:.4,K:.12,C:.05};
+const FUEL={K:[.6,3],S:[.35,1.5],D:[.4,1.6],M:[.4,1.4],C:[.3,1],P:[.3,1]};
+const DIST=['Tessile e moda','Meccanica','Agroalimentare','Legno e arredo','Calzature e pelle','Chimica e plastica','Ceramica e materiali','Elettronica'];
+const isoAdd=(iso,days)=>new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))+days*864e5);
+const isoOf=d=>`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;
+const dayDiff=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)))/864e5);
+const fineMese=d=>new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0));
+const cumPick=(Rn,arr,cum)=>{const x=Rn()*cum[cum.length-1];let a=0,b=cum.length-1;while(a<b){const m=(a+b)>>1;if(cum[m]<x)a=m+1;else b=m}return arr[a]};
+const pickP=(Rn,ps)=>{let x=Rn(),k=0,acc=ps[0];while(x>acc&&k<ps.length-1)acc+=ps[++k];return k};
+const generate=({N,A,D,pin,med,seed,ref,en=0,fu=0})=>{const Rn=rng(seed);const z=()=>Math.sqrt(-2*Math.log(1-Rn()))*Math.cos(2*Math.PI*Rn());
+  const az=Array.from({length:A},(_,i)=>{const s=SECT[pickP(Rn,SECT.map(x=>x[2]))][0],k=pickP(Rn,SIZE.map(x=>x[1]));
+    return {piva:'99'+String(i+1).padStart(9,'0'),nome:`Azienda Demo ${String(i+1).padStart(4,'0')} Srl`,s,k,d:Math.floor(Rn()*D),w:SIZE[k][2]*SECTW[s]*Math.exp(.5*z())}});
+  const ens=[];for(let d=0;d<(en?D:0);d++)for(let j=0;j<en;j++)ens.push({piva:'99'+String(A+ens.length+1).padStart(9,'0'),nome:`Multiutility Demo ${DIST[d]}${en>1?' '+(j+1):''} Spa`,s:'E',k:3,d,w:1800*Math.exp(.3*z())});
+  const fus=[];for(let d=0;d<(fu?D:0);d++)for(let j=0;j<fu;j++)fus.push({piva:'99'+String(A+ens.length+fus.length+1).padStart(9,'0'),nome:`Carburanti Demo ${DIST[d]}${fu>1?' '+(j+1):''} Srl`,s:'F',k:2,d,w:150*Math.exp(.3*z())});
+  az.push(...ens,...fus);
+  // quante fatture emette o riceve: proporzionale alla radice del peso economico; il resto lo fa l'importo
+  const act=a=>Math.sqrt(a.w);
+  const allCum=[];let acc=0;for(const a of az){acc+=a.s==='E'||a.s==='F'?0:act(a);allCum.push(acc)}
+  const bk=new Map();for(const a of az){for(const key of [a.s+'|'+a.d,a.s+'|*']){if(!bk.has(key))bk.set(key,{arr:[],cum:[],t:0});const b=bk.get(key);b.t+=act(a);b.arr.push(a);b.cum.push(b.t)}}
+  const flows=Object.fromEntries(Object.entries(FLOW).map(([k,o])=>[k,{...o,...(en?{E:FLOW_E[k]||0}:{}),...(fu?{F:FLOW_F[k]||0}:{})}]).map(([k,o])=>{const arr=Object.keys(o),cum=[];let t=0;for(const x of arr){t+=o[x];cum.push(t)}return [k,{arr,cum}]}));
+  const out=[],start=isoOf(isoAdd(ref,-365));let issued=0,paidN=0,guard=0;const st={days:[[],[],[],[]],late90:0,onTime:0};
+  // bollette mensili dell'ultimo anno: ogni azienda ha il suo giorno di fatturazione, scadenza a 20 giorni, addebito diretto (puntuale nell'85% dei casi)
+  let bills=0,billsOpen=0;
+  if(ens.length){const local=new Map(ens.map(e=>[e.d,e]));const byD=new Map();for(const e of ens){if(!byD.has(e.d))byD.set(e.d,[]);byD.get(e.d).push(e)}
+    for(const a of az){if(a.s==='E')continue;const opts=byD.get(a.d);const e=Rn()<.85?opts[Math.floor(Rn()*opts.length)]:ens[Math.floor(Rn()*ens.length)];
+      const base=180*Math.pow(a.w,.6)*Math.exp(.35*z());
+      const bd=1+Math.floor(Rn()*28);
+      for(let m=0;m<13;m++){const r0=isoAdd(ref,0);const r=new Date(Date.UTC(r0.getUTCFullYear(),r0.getUTCMonth()-m,bd));const date=isoOf(r);if(date>ref||m===12&&date<=isoOf(isoAdd(ref,-365)))continue;
+        const due=isoOf(isoAdd(date,20));const imp=Math.round(base*Math.exp(.15*z())*100)/100;
+        let delay=0;if(Rn()>=.85)delay=Rn()<.07?91+Math.floor(Rn()*120):1+Math.min(89,Math.floor(-12*Math.log(1-Rn())));
+        bills++;issued++;if(isoOf(isoAdd(due,delay))<=ref){paidN++;continue}
+        billsOpen++;out.push({c:e,d:a,imp,date,due,num:0,late:due<ref,bill:1})}}}
+  // carburante: fattura riepilogativa a fine mese dal distributore locale, termini e ritardi come le altre fatture del cliente
+  let fuelB=0,fuelOpen=0;
+  if(fus.length){const byD=new Map();for(const f of fus){if(!byD.has(f.d))byD.set(f.d,[]);byD.get(f.d).push(f)}
+    for(const a of az){if(a.s==='E'||a.s==='F')continue;const [p,k]=FUEL[a.s]||[.3,1];const agri=DIST[a.d]==='Agroalimentare'?1.3:1;if(Rn()>=Math.min(.9,p*agri))continue;
+      const opts=byD.get(a.d),f=opts[Math.floor(Rn()*opts.length)],base=150*k*agri*Math.pow(a.w,.55)*Math.exp(.5*z()),P=PAY[a.k];
+      for(let m=0;m<12;m++){const r0=isoAdd(ref,0);const date=isoOf(new Date(Date.UTC(r0.getUTCFullYear(),r0.getUTCMonth()-m,0)));
+        const imp=Math.round(base*Math.exp(.25*z())*100)/100;const due=isoOf(fineMese(isoAdd(date,Rn()<.6?30:60)));
+        let delay=0;if(Rn()>=P.ok){delay=Rn()<P.g90/(1-P.ok)?91+Math.floor(Rn()*180):1+Math.min(89,Math.floor(-6*Math.log(1-Rn())))}
+        fuelB++;issued++;if(isoOf(isoAdd(due,delay))<=ref){paidN++;continue}
+        fuelOpen++;out.push({c:f,d:a,imp,date,due,num:0,late:due<ref,fuel:1})}}}
+  while(out.length<N&&guard++<N*80){const c=cumPick(Rn,az,allCum);const fs=flows[c.s];const bs=cumPick(Rn,fs.arr,fs.cum);
+    const b=bk.get(bs+'|'+(Rn()<pin?c.d:Math.floor(Rn()*D)))||bk.get(bs+'|*');if(!b)continue;
+    const d=cumPick(Rn,b.arr,b.cum);if(d===c)continue;
+    issued++;
+    const imp=Math.round(Math.min(500000,Math.max(30,med*Math.sqrt(act(c)*act(d))**.6*Math.exp(1.05*z())))*100)/100;
+    const date=isoOf(isoAdd(ref,-Math.floor(Rn()*365)));
+    const P=PAY[d.k],term=[30,60,90][pickP(Rn,P.t)];let dueD=isoAdd(date,term);if(Rn()<.5)dueD=fineMese(dueD);const due=isoOf(dueD);
+    let delay=0;if(Rn()>=P.ok){delay=Rn()<P.g90/(1-P.ok)?91+Math.floor(Rn()*180):1+Math.min(89,Math.floor(-6*Math.log(1-Rn())))}
+    const payDate=isoOf(isoAdd(due,delay)),days=dayDiff(date,payDate);
+    st.days[d.k].push(days);if(!delay)st.onTime++;if(delay>90)st.late90++;
+    if(payDate<=ref){paidN++;continue}
+    out.push({c,d,imp,date,due,num:0,late:due<ref})}
+  out.sort((a,b)=>a.date.localeCompare(b.date));out.forEach((f,i)=>f.num=i+1);
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  return {out,issued,paidN,az,bills,billsOpen,fuelB,fuelOpen,payDays:st.days.map(avg),onTime:st.onTime/(issued-bills-fuelB),late90:st.late90/(issued-bills-fuelB)}};
+const xmlEsc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const toXml=f=>`<?xml version="1.0" encoding="UTF-8"?>
+<!-- DATI DI PROVA: aziende e fatture inventate per dimostrazione -->
+<p:FatturaElettronica versione="FPR12" xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2">
+  <FatturaElettronicaHeader>
+    <CedentePrestatore><DatiAnagrafici><IdFiscaleIVA><IdPaese>IT</IdPaese><IdCodice>${f.c.piva}</IdCodice></IdFiscaleIVA><Anagrafica><Denominazione>${xmlEsc(f.c.nome)}</Denominazione></Anagrafica></DatiAnagrafici></CedentePrestatore>
+    <CessionarioCommittente><DatiAnagrafici><IdFiscaleIVA><IdPaese>IT</IdPaese><IdCodice>${f.d.piva}</IdCodice></IdFiscaleIVA><Anagrafica><Denominazione>${xmlEsc(f.d.nome)}</Denominazione></Anagrafica></DatiAnagrafici></CessionarioCommittente>
+  </FatturaElettronicaHeader>
+  <FatturaElettronicaBody>
+    <DatiGenerali><DatiGeneraliDocumento><TipoDocumento>TD01</TipoDocumento><Divisa>EUR</Divisa><Data>${f.date}</Data><Numero>DEMO-${String(f.num).padStart(6,'0')}</Numero><ImportoTotaleDocumento>${f.imp.toFixed(2)}</ImportoTotaleDocumento></DatiGeneraliDocumento></DatiGenerali>
+    <DatiPagamento><CondizioniPagamento>TP02</CondizioniPagamento><DettaglioPagamento><ModalitaPagamento>MP05</ModalitaPagamento><DataScadenzaPagamento>${f.due}</DataScadenzaPagamento><ImportoPagamento>${f.imp.toFixed(2)}</ImportoPagamento></DettaglioPagamento></DatiPagamento>
+  </FatturaElettronicaBody>
+</p:FatturaElettronica>
+`;
+const num=(id,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(+$(id).value||lo)));
+const gMsg=t=>{$('gMsg').textContent=t};
+$('gRun').addEventListener('click',async()=>{
+  const N=num('gN',10,200000),A=num('gA',10,50000),D=num('gD',1,8),pin=num('gIn',0,100)/100,med=num('gMed',10,1e6),seed=num('gSeed',0,2147483647),en=num('gEn',0,5),fu=num('gFu',0,10);
+  const ref=$('refDate').value||todayISO();
+  $('gRun').disabled=true;gMsg('Generazione e calcolo in corso…');await new Promise(r=>setTimeout(r,30));
+  const t0=performance.now();const g=generate({N,A,D,pin,med,seed,ref,en,fu});pack=g.out;
+  names=new Map();info=new Map();for(const a of g.az){names.set('IT'+a.piva,a.nome);info.set('IT'+a.piva,a.s==='F'?`Carburante: distributore locale · distretto demo ${DIST[a.d]}`:a.s==='E'?`Energia: multiutility locale · distretto demo ${DIST[a.d]}`:`${SECT.find(s=>s[0]===a.s)[1]} · impresa ${SIZE[a.k][0]} · distretto demo ${DIST[a.d]}`)}
+  loaded=pack.map(f=>({deb:'IT'+f.d.piva,cred:'IT'+f.c.piva,imp:f.imp,num:'DEMO-'+String(f.num).padStart(6,'0'),date:f.date,due:f.due}));errors=[];await compute();
+  if(!R){gMsg('Pacchetto generato, ma il calcolo sul server non è riuscito: vedi il messaggio sopra.');$('gRun').disabled=false;$('gZip').disabled=false;return}
+  const inside=pack.filter(f=>f.c.d===f.d.d).length/pack.length,imps=pack.map(f=>f.imp).sort((a,b)=>a-b),dueN=pack.filter(f=>f.due<=ref).length;
+  const prop=R?R.cycles.reduce((s,c)=>s+c.imp*c.nodi.length,0):0,openTot=imps.reduce((s,x)=>s+x,0);
+  gMsg(`Pacchetto di prova: ${it(pack.length)} fatture aperte tra ${it(A)} aziende, calcolato in ${((performance.now()-t0)/1000).toFixed(1)} secondi.`+(pack.length<N?' Con questi parametri non è stato possibile generarne di più.':''));
+  let cmp=[];
+  if(en||fu){const only=$('onlyDue').checked,minA=Math.max(0,+$('minAmt').value||0);
+    const setOf=x=>new Set(g.az.filter(a=>a.s===x).map(a=>'IT'+a.piva)),E=setOf('E'),F=setOf('F');
+    const without=async X=>{const sub=loaded.filter(v=>!X.has(v.deb)&&!X.has(v.cred)&&(!only||v.due<=ref)).map(v=>({...v}));const R0=await run(sub,minA);return [R0.cycles.reduce((a,c)=>a+c.imp,0),R0.cycles.length]};
+    const liqAll=R.cycles.reduce((a,c)=>a+c.imp,0),fmt=([l,n])=>eur(l)+' · '+it(n)+' giri';
+    cmp=[[fmt([liqAll,R.cycles.length]),'sbloccabili con '+[en?'energia':'',fu?'carburante':''].filter(Boolean).join(' e ')]];
+    const [wE,wF,wEF]=await Promise.all([en?without(E):null,fu?without(F):null,en&&fu?without(new Set([...E,...F])):null]);
+    if(en)cmp.push([fmt(wE),'senza energia']);
+    if(fu)cmp.push([fmt(wF),'senza carburante']);
+    if(en&&fu)cmp.push([fmt(wEF),'senza energia né carburante']);
+    if(en)cmp.push([it(g.billsOpen)+' su '+it(g.bills),'bollette aperte nel pacchetto, su quelle emesse']);
+    if(fu)cmp.push([it(g.fuelOpen)+' su '+it(g.fuelB),'fatture carburante aperte, su quelle emesse'])}
+  $('gProf').innerHTML=[...cmp,[it(g.issued),'fatture emesse in 12 mesi'],[it(g.paidN),'già pagate: escluse'],[it(dueN),'aperte e già scadute'],[Math.round(g.onTime*100)+'%','pagate puntuali (CRIBIS: 43%)'],[g.payDays.map(x=>Math.round(x)).join(' · '),'giorni medi di pagamento micro · piccole · medie · grandi (Cerved: 50 · 57 · 63 · 73)'],[Math.round(inside*100)+'%','dentro lo stesso distretto'],[eur(imps[Math.floor(imps.length/2)]),'importo mediano'],[eur(imps[Math.floor(imps.length*.99)]),'1% delle fatture supera'],[(openTot?Math.round(prop/openTot*100):0)+'%','dell\'importo aperto entra nei giri proposti']].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
+  $('status').textContent+=' Dati inventati.';
+  $('gRun').disabled=false;$('gZip').disabled=false;
+  $('result-top').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+$('scen').addEventListener('click',e=>{const b=e.target.closest('button[data-scen]');if(!b)return;$('onlyDue').checked=b.dataset.scen==='due';compute();toast('Scenario cambiato: le proposte sono state ricalcolate e le risposte azzerate.')});
+$('srcLink').addEventListener('click',e=>{e.preventDefault();$('fonti').classList.toggle('hide')});
+const loadZipLib=()=>window.JSZip?Promise.resolve(window.JSZip):new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>ok(window.JSZip);s.onerror=()=>ko(new Error('JSZip'));document.head.appendChild(s)});
+$('gZip').addEventListener('click',async()=>{if(!pack)return;
+  if(!dl){gMsg('Il download non è disponibile in questa vista.');return}
+  $('gZip').disabled=true;
+  try{gMsg('Preparo lo ZIP…');const JSZip=await loadZipLib();const z=new JSZip();const dir=z.folder('pacchetto_demo');
+    pack.forEach(f=>dir.file(`F_${String(f.num).padStart(6,'0')}.xml`,toXml(f)));
+    dir.file('LEGGIMI_PARAMETRI.txt',`Generato da Lince il ${todayISO()} con data di riferimento ${$('refDate').value}, numero di partenza ${$('gSeed').value}.\r\n`);
+    dir.file('LEGGIMI.txt','DATI DI PROVA. Tutte le aziende, le partite IVA e le fatture di questo pacchetto sono inventate per una dimostrazione.\r\n');
+    const blob=await z.generateAsync({type:'blob',compression:'DEFLATE'},m=>gMsg(`Preparo lo ZIP… ${Math.round(m.percent)}%`));
+    await dl.save({filename:`pacchetto_demo_${pack.length}_fatture.zip`,data:blob});gMsg('Pacchetto ZIP pronto.')}
+  catch(e){gMsg('Non sono riuscito a preparare o salvare lo ZIP.')}
+  $('gZip').disabled=false});
+
+// Schede e azioni
+const setView=()=>{const h=location.hash.slice(1);view=['azienda','proposte','residui','documenti'].includes(h)?h:'azienda';drawView()};
+addEventListener('hashchange',setView);
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>go(b.dataset.v));
+const byId=id=>R.cycles.find(c=>c.id===id);
+const simOthers=c=>{let r=status(c);for(const n of c.nodi)if(!c.ans.has(n))r=answer(c,n,'ok');return r};
+const nodeClick=e=>{const n=e.target.closest('.node');if(!n)return false;const box=n.closest('[data-id]');const c=byId(box.dataset.id);
+  const idx=[...n.parentNode.querySelectorAll('.node')].indexOf(n);pickCompany(c.nodi[idx%c.nodi.length]);scrollTo({top:$('secMain').offsetTop-10});return true};
+$('coCards').addEventListener('click',e=>{if(nodeClick(e))return;const b=e.target.closest('button[data-a]');if(!b)return;const c=byId(b.closest('.card').dataset.id);
+  if(b.dataset.a==='doc'){openDocs(c.docs||[],`Documenti del giro ${c.id}`,`${c.nodi.length} certificati di cessione · approvato il ${c.ts}`,`${c.id}.txt`);return}
+  const r=b.dataset.a==='sim'?simOthers(c):answer(c,me,b.dataset.a);
+  if(r==='done')toast(`Tutti hanno dato l'OK: creati ${c.nodi.length} documenti di cessione per ${c.id}.`);
+  else if(r==='rej')toast('Proposta rifiutata: i debiti di questo giro restano da pagare normalmente.');
+  else toast(`OK registrato: ${okCount(c)} su ${c.nodi.length}.`);
+  refresh()});
+$('coFilter').addEventListener('click',e=>{const b=e.target.closest('button[data-cf]');if(!b)return;cf=b.dataset.cf;drawCompany()});
+$('coAll').addEventListener('click',()=>{let n=0,d=0;for(const i of byCo.get(me)||[]){const c=R.cycles[i];if(status(c)==='wait'&&!c.ans.has(me)){n++;if(answer(c,me,'ok')==='done')d++}}toast(`${n} OK dati${d?`, ${d} giri completati con documenti creati`:''}.`);refresh()});
+$('pList').addEventListener('click',e=>{if(nodeClick(e))return;const b=e.target.closest('button[data-a=sim]');if(!b)return;
+  const c=byId(b.closest('.cyc').dataset.id);if(simOthers(c)==='done')toast(`Giro ${c.id} approvato: documenti creati.`);refresh()});
+$('pFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pf=b.dataset.f;for(const x of $('pFilter').children)x.setAttribute('aria-pressed',x===b);drawProposals()});
+$('pSearch').addEventListener('input',drawProposals);
+$('rSearch').addEventListener('input',drawResidual);
+$('simAll').addEventListener('click',()=>{let d=0;for(const c of R.cycles)if(status(c)==='wait'&&simOthers(c)==='done')d++;toast(`${it(d)} giri approvati: documenti creati.`);refresh()});
+$('simRand').addEventListener('click',()=>{const Rn=rng(Date.now()&0x7fffffff);let d=0,r=0;
+  for(const c of R.cycles){if(status(c)!=='wait')continue;for(const n of c.nodi){if(c.ans.has(n))continue;const s=answer(c,n,Rn()<0.98?'ok':'no');if(s==='rej'){r++;break}if(s==='done')d++}}
+  toast(`${it(d)} giri approvati, ${it(r)} rifiutati.`);refresh()});
+$('simReset').addEventListener('click',()=>{for(const c of R.cycles){c.ans.clear();c.ts=null;c.docs=null}toast('Risposte azzerate.');refresh()});
+$('coPick').addEventListener('change',e=>{const v=e.target.value.trim().toUpperCase();if(!v)return;
+  const keys=[...byCo.keys()];
+  const hit=keys.find(p=>p===v||p==='IT'+v)||keys.find(p=>(names.get(p)||'').toUpperCase()===v)||keys.find(p=>(names.get(p)||'').toUpperCase().includes(v)||p.includes(v));
+  if(hit)pickCompany(hit);else toast('Nessuna azienda con proposte corrisponde a questa ricerca.')});
+
+// Download
+const csvCell=c=>/[",\r\n]/.test(c)?`"${c.replace(/"/g,'""')}"`:c;
+const csvOf=d=>[['TIMESTAMP','ID_MATCH','ID_TRANSFER','DEBITORE','CREDITORE','IMPORTO','POSIZIONE','FATTURE_NUMERO_IMPORTO'],...d.map(x=>x.row)].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+const certOf=d=>d.map(c=>`### ${c.name}\n${c.text}\n`).join('\n');
+const msg=t=>{$('outMsg').textContent=t};
+let dl=null;
+window.claude?.use?.('downloads').then(d=>{dl=d;if(!d)for(const i of ['dlCsv','dlCert','gZip','dlInv'])$(i).classList.add('hide')}).catch(()=>{});
+const save=async(filename,data,say=msg)=>{if(!dl){say('Il download non è disponibile qui: usa "Copia registro".');return}
+  try{await dl.save({filename,data});say(`${filename} pronto.`)}catch(e){say('Download annullato o non riuscito.')}};
+$('dlCsv').addEventListener('click',()=>save('MASTER_LEDGER_COMPENSAZIONI.csv',csvOf(doneDocs())));
+$('dlCert').addEventListener('click',()=>save('CERTIFICATI_COMPENSAZIONE.txt',certOf(doneDocs())));
+let ovDocs=[],ovName='';
+const openDocs=(d,title,sub,fname)=>{ovDocs=d;ovName=fname;$('ovT').textContent=title;$('ovS').textContent=sub;$('ovM').textContent='';
+  $('ovB').innerHTML=d.length?d.map(x=>`<div class="doc"><h3><span>${esc(x.row[2])} · ${esc(short(x.deb))} → ${esc(short(x.cred))}</span><span>${eur(+x.row[5])}</span></h3><pre>${esc(x.text)}</pre></div>`).join(''):'<p>Nessun documento ancora: servono tutti gli OK di almeno un giro.</p>';
+  $('ovDl').classList.toggle('hide',!dl||!d.length);$('ov').classList.remove('hide');$('ovX').focus()};
+const closeDocs=()=>$('ov').classList.add('hide');
+$('ovX').addEventListener('click',closeDocs);
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeDocs()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').classList.contains('hide'))closeDocs()});
+$('ovDl').addEventListener('click',()=>save(ovName,certOf(ovDocs),t=>{$('ovM').textContent=t}));
+$('ovCp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(certOf(ovDocs));$('ovM').textContent='Testo copiato.'}catch(e){$('ovM').textContent='Copia non riuscita.'}});
+$('coDocs').addEventListener('click',()=>{const d=doneDocs().filter(x=>x.deb===me||x.cred===me);openDocs(d,`Documenti di ${short(me)}`,`${d.length} certificati di cessione dai giri approvati da tutti`,`CESSIONI_${me}.txt`)});
+$('dlInv').addEventListener('click',()=>{const u=usedMap();const rows=[['NUMERO','DATA','SCADENZA','CEDENTE','CESSIONARIO','IMPORTO','COMPENSATO','DA_PAGARE','COMPENSABILE']].concat(allInv.map(v=>{const used=u.get(v)||0;return [String(v.num||''),v.date||'',v.due||'',v.cred,v.deb,v.imp.toFixed(2),used.toFixed(2),Math.max(0,v.imp-used).toFixed(2),v.ok?'SI':'NO (non scaduta)']}));
+  save('SITUAZIONE_FATTURE.csv',rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n',t=>{$('rNote').textContent=t})});
+$('cpCsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csvOf(doneDocs()));msg('Registro copiato: incollalo in Excel o in un file .csv.')}catch(e){msg('Copia non riuscita.')}});
+setView();compute();
+}
+</script>
+</body>
+</html>
