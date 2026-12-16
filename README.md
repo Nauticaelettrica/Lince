@@ -12,3 +12,5 @@ Ogni modifica caricata sul ramo `main` viene pubblicata da sola da Cloudflare.
 
 L'accesso è protetto da Cloudflare Access (email + PIN), configurato nella
 dashboard di Cloudflare e non in questo repository.
+
+Ultimo aggiornamento di prova: 16 dicembre 2026.
