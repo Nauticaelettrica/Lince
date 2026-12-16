@@ -3,8 +3,10 @@
 // Il resto del sito (index.html) viene servito così com'è.
 
 // MD5, per avere gli stessi ID di cancella_debiti.py
-const md5=s=>{const r=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
-  const k=[];for(let i=0;i<64;i++)k[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+// Tabelle calcolate una volta sola (prima venivano ricalcolate a ogni giro).
+const MD5R=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+const MD5K=[];for(let i=0;i<64;i++)MD5K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+const md5=s=>{const r=MD5R,k=MD5K;
   const b=new TextEncoder().encode(s),n=(((b.length+8)>>6)+1)*16,w=new Uint32Array(n);
   for(let i=0;i<b.length;i++)w[i>>2]|=b[i]<<((i%4)*8);
   w[b.length>>2]|=0x80<<((b.length%4)*8);w[n-2]=b.length*8;
@@ -18,17 +20,22 @@ const md5=s=>{const r=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9
 
 
 // Grafo: Map debitore -> Map creditore -> importo (ordine di inserimento come networkx)
-const findCycle=G=>{const state=new Map();
-  for(const start of G.keys()){if(state.get(start))continue;
+// dead: aziende da cui non si raggiunge nessun giro. Gli archi vengono solo tolti,
+// quindi restano senza giri anche nelle ricerche successive e si possono saltare:
+// il primo giro trovato è identico a quello di una ricerca da zero.
+const findCycle=(G,dead)=>{const state=new Map();
+  for(const start of G.keys()){if(dead.has(start)||state.get(start))continue;
     const path=[start],its=[G.get(start).keys()];state.set(start,1);
     while(path.length){const u=path[path.length-1],nx=its[its.length-1].next();
-      if(nx.done){state.set(u,2);path.pop();its.pop();continue}
-      const v=nx.value,s=state.get(v)||0;
+      if(nx.done){state.set(u,2);dead.add(u);path.pop();its.pop();continue}
+      const v=nx.value;if(dead.has(v))continue;const s=state.get(v)||0;
       if(s===1){const i=path.indexOf(v);return path.slice(i)}
       if(s===0){state.set(v,1);path.push(v);its.push((G.get(v)||new Map()).keys())}}}
   return null};
 
-const fifo=(a,b)=>(a.date||'').localeCompare(b.date||'')||String(a.num).localeCompare(String(b.num),'it',{numeric:true});
+// Confronti creati una volta sola: stesso ordine di localeCompare, molto più veloci.
+const CMP_DATE=new Intl.Collator().compare,CMP_NUM=new Intl.Collator('it',{numeric:true}).compare;
+const fifo=(a,b)=>CMP_DATE(a.date||'',b.date||'')||CMP_NUM(String(a.num),String(b.num));
 const run=(invoices,minAmt=0)=>{const G=new Map(),E=new Map();let fatturato=0;
   const add=n=>{if(!G.has(n))G.set(n,new Map())};
   for(const inv of invoices){const {deb,cred,imp}=inv;add(deb);add(cred);const m=G.get(deb);m.set(cred,(m.get(cred)||0)+imp);fatturato+=imp;
@@ -40,19 +47,27 @@ const run=(invoices,minAmt=0)=>{const G=new Map(),E=new Map();let fatturato=0;
       if(use>1e-9){out.push({inv,use});inv.taken+=use;need-=use}
       if(inv.imp-inv.taken<=1e-9)l.p++}
     return out};
-  const cycles=[];
-  for(;;){const nodi=findCycle(G);if(!nodi)break;
+  const cycles=[],dead=new Set();
+  for(;;){const nodi=findCycle(G,dead);if(!nodi)break;
     const edges=nodi.map((u,i)=>[u,nodi[(i+1)%nodi.length]]);
     const min=Math.min(...edges.map(([u,v])=>G.get(u).get(v)));
     if(min>0.01&&min>=minAmt){
-      const id=`MATCH-${md5('['+nodi.map(x=>`'${x}'`).join(', ')+']').slice(0,8).toUpperCase()}`;
-      cycles.push({id,nodi,imp:min,alloc:edges.map(([u,v])=>take(u,v,min)),ans:new Map(),ts:null,docs:null});
+      cycles.push({id:null,nodi,imp:min,alloc:edges.map(([u,v])=>take(u,v,min)),ans:new Map(),ts:null,docs:null});
       for(const [u,v] of edges){const w=G.get(u).get(v)-min;if(w<=0.01||w<minAmt)G.get(u).delete(v);else G.get(u).set(v,w)}}
     // giro sotto la soglia: si tolgono solo i debiti sotto la soglia, che non possono stare in nessun giro valido (senza soglia: come cancella_debiti.py)
     else if(minAmt>0.01)for(const [u,v] of edges){if(G.get(u).get(v)<minAmt)G.get(u).delete(v)}
     else for(const [u,v] of edges)G.get(u).delete(v)}
   const residual=[];for(const [u,m] of G)for(const [v,w] of m)residual.push([u,v,w]);
   return {cycles,residual,companies:G.size,fatturato}};
+
+// ID dei giri (stessi di cancella_debiti.py): MD5 nativo di Cloudflare, molto più leggero
+// del calcolo in JavaScript; se non è disponibile si usa la versione JavaScript.
+const hex=buf=>[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const assignIds=async cycles=>{const enc=new TextEncoder();
+  await Promise.all(cycles.map(async c=>{const s='['+c.nodi.map(x=>`'${x}'`).join(', ')+']';let h;
+    try{h=hex(await crypto.subtle.digest('MD5',enc.encode(s)))}catch(e){h=md5(s)}
+    c.id=`MATCH-${h.slice(0,8).toUpperCase()}`}));
+  return cycles};
 
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 
@@ -83,7 +98,7 @@ export default {
     if(!Array.isArray(co)||!Array.isArray(list))return json({error:'Richiesta non valida'},400);
     const minAmt=Math.max(0,+body.min||0);
     const invoices=list.map(([d,c,imp,num,date],i)=>({i,deb:String(co[d]),cred:String(co[c]),imp:+imp||0,num:num==null?'':String(num),date:date==null?'':String(date)}));
-    const R=run(invoices,minAmt);
+    const R=run(invoices,minAmt);await assignIds(R.cycles);
     const idx=new Map(co.map((p,i)=>[String(p),i]));
     return json({cycles:R.cycles.map(c=>[c.id,c.nodi.map(n=>idx.get(n)),c.imp,c.alloc.map(al=>al.map(a=>[a.inv.i,a.use]))])});
   }

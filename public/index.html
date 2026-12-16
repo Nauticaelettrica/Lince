@@ -290,8 +290,14 @@ const parseInvoice=text=>{const doc=new DOMParser().parseFromString(text,'applic
 // Il calcolo dei giri avviene sul server (/api/compensa): l'algoritmo non è nel browser.
 const run=async(invoices,minAmt=0)=>{const co=[],ix=new Map();const id=p=>{let k=ix.get(p);if(k===undefined){k=co.length;ix.set(p,k);co.push(p)}return k};
   const inv=invoices.map(v=>[id(v.deb),id(v.cred),v.imp,v.num,v.date]);
-  let r;try{r=await fetch('/api/compensa',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({co,inv,min:minAmt}),credentials:'same-origin',redirect:'manual'})}
-  catch(e){throw new Error('server non raggiungibile o sessione scaduta: ricarica la pagina')}
+  // Se il server è appena partito il primo calcolo può superare il limite di Cloudflare:
+  // si riprova fino a due volte, perché il server già avviato è più veloce.
+  const body=JSON.stringify({co,inv,min:minAmt});let r;
+  for(let tent=0;tent<3;tent++){
+    try{r=await fetch('/api/compensa',{method:'POST',headers:{'content-type':'application/json'},body,credentials:'same-origin',redirect:'manual'})}
+    catch(e){throw new Error('server non raggiungibile o sessione scaduta: ricarica la pagina')}
+    if(r.status!==503&&r.status!==500)break;
+    await new Promise(ok=>setTimeout(ok,300))}
   if(r.type==='opaqueredirect'||r.status===0)throw new Error('sessione scaduta: ricarica la pagina e accedi di nuovo');
   if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(m||(r.status===503||r.status===500?'calcolo troppo pesante per il server':'errore '+r.status))}
   const d=await r.json();
