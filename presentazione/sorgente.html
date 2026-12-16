@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lince per le associazioni di categoria – riservato</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--mute:light-dark(#56616c,#9aa6b2);--line:light-dark(#dfe4e8,#2a323b);--panel:light-dark(#f3f5f7,#171d24);--y:#ffd84a;--slate:light-dark(#2e6f8e,#7fb6d1)}
+*{box-sizing:border-box;min-width:0}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,56px) max(5vw,18px) 80px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px;font-size:14px;color:var(--mute)}
+.tag{border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.acr{color:var(--mute);margin:0 0 32px}.acr b{color:var(--ink)}
+h2{font-size:23px;margin:44px 0 12px;font-weight:800;padding-top:14px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:28px 0 8px}
+p,li{max-width:68ch}p{margin:0 0 14px}
+ul,ol{padding-left:22px;margin:0 0 16px}li{margin:0 0 8px}
+.key{background:var(--y);color:#101418;padding:0 6px;border-radius:4px;font-weight:700}
+.box{background:var(--panel);border-radius:14px;padding:18px 20px;margin:0 0 16px}
+.tbl{overflow-x:auto;margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.f{font-weight:700;background:var(--panel);border-radius:10px;padding:12px 16px;margin:0 0 14px}
+a{color:var(--slate)}
+.cta{margin-top:48px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{font:700 16px Manrope,sans-serif;min-height:46px;padding:11px 20px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.foot{margin-top:40px;font-size:13px;color:var(--mute)}
+#wm{position:fixed;inset:0;pointer-events:none;z-index:50;background-image:url("{{WM}}");background-repeat:repeat}
+#gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px}
+#gate .card{max-width:520px;border:1px solid var(--line);border-radius:16px;padding:28px}
+#gate h2{border:0;margin:0 0 10px;padding:0}
+#gate .btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn.ghost{background:transparent;color:var(--ink)}
+@media (max-width:1000px){.top{padding-top:44px}}
+.esci{position:fixed;top:12px;right:12px;z-index:110;font:600 14px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:10px;padding:8px 14px;text-decoration:none;cursor:pointer}
+body.ok #gate{display:none}
+body:not(.ok) main{visibility:hidden}
+@media print{body *{display:none!important}body:after{content:"Documento riservato: stampa non consentita.";display:block;padding:40px;font:20px sans-serif}}
+</style>
+</head>
+<body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="card">
+<h2 id="gt">Documento riservato</h2>
+<p>Questa presentazione è riservata a <b>{{EMAIL}}</b>. Non può essere scaricata, stampata o inoltrata. Ogni pagina riporta in filigrana il tuo indirizzo.</p>
+<p>Proseguendo ti impegni a non diffonderne il contenuto senza il consenso di Lince.</p>
+<div class="btns"><button class="btn" id="acc" type="button">Ho letto e accetto</button><a class="btn ghost esci-link" href="/">Non accetto, torna all'app</a></div>
+</div></div>
+<a class="esci esci-link" href="/" title="Chiudi la presentazione (Esc)">✕ Torna all'app</a>
+<div id="wm" aria-hidden="true"></div>
+<main>
+<div class="top"><span>Riservato · {{EMAIL}} · {{DATA}}</span><span class="tag">Documento non scaricabile</span></div>
+
+<h1>Lince per le associazioni di categoria</h1>
+<p class="acr"><b>LINCE</b> è l'acronimo di <b>L</b>iquidità <b>I</b>ntegrata <b>N</b>azionale da <b>C</b>ompensazione <b>E</b>lettronica.</p>
+
+<h2>In sintesi</h2>
+<p>Lince libera la cassa che le imprese tengono bloccata nelle fatture. Trova i giri di debiti tra aziende (A deve a B, B deve a C, C deve ad A) e li chiude con una compensazione, senza muovere denaro e senza interessi.</p>
+<p>Le grandi aziende lo fanno da anni tra le proprie società. Lince porta la stessa tecnica alle PMI, attraverso le loro associazioni.</p>
+<ul>
+<li><b>Per le imprese:</b> liquidità liberata a un costo dell'1% sul compensato, pagato solo se la compensazione va a buon fine.</li>
+<li><b>Per l'associazione:</b> metà della commissione, cioè lo 0,5%, come quota ricorrente, con il servizio presentato ai soci con il proprio marchio.</li>
+<li><b>La forza è la rete:</b> una sola piattaforma condivisa tra più associazioni trova molti più giri, perché le filiere attraversano le sigle.</li>
+</ul>
+
+<h2>Il problema: cassa bloccata nelle fatture</h2>
+<p>Nel 2025 le piccole imprese italiane hanno pagato i fornitori in media in 57 giorni e le medie in 63, con ritardi in aumento (<a href="https://www.teleborsa.it/News/2026/04/13/cerved-calano-i-tempi-di-pagamento-delle-imprese-51.html" target="_blank" rel="noopener">Cerved, aprile 2026</a>). Una PMI da 1 milione di fatturato ha così circa <span class="key">200.000 €</span> fermi in fatture da incassare, mentre deve pagare i propri fornitori.</p>
+<p>Spesso i soldi che un'impresa aspetta e quelli che deve pagare girano tra le stesse aziende della filiera. Oggi ognuna anticipa le fatture in banca, paga interessi o aspetta. Con una compensazione, una parte di quei debiti si chiude in un colpo solo.</p>
+
+<h2>Come funziona Lince</h2>
+<ol>
+<li><b>Adesione:</b> l'impresa si iscrive dal portale della propria associazione.</li>
+<li><b>Fatture:</b> carica le fatture elettroniche, o le collega in automatico dal gestionale.</li>
+<li><b>Ricerca:</b> Lince trova i giri chiusi di debiti tra le aziende della rete, ogni giorno.</li>
+<li><b>Proposta:</b> ogni impresa del giro vede quanta cassa libera e conferma con un tocco.</li>
+<li><b>Chiusura:</b> a scadenze fisse Lince prepara i documenti, che si firmano online. I debiti compensati si estinguono; il resto si paga come sempre.</li>
+</ol>
+<div class="box"><p><b>Esempio.</b> La falegnameria deve 8.000 € al grossista di legname. Il grossista deve 10.000 € al trasportatore. Il trasportatore deve 8.000 € alla falegnameria per un lavoro. Lince compensa <span class="key">8.000 €</span> su tutto il giro: tre debiti si chiudono senza che nessuno paghi, e al grossista restano da pagare solo 2.000 €.</p>
+<p style="margin:0">Ogni impresa paga l'1% del proprio importo compensato: 80 € per liberare 8.000 €.</p></div>
+
+<h2>Un modello già collaudato: la Slovenia</h2>
+<p>In Slovenia la compensazione multilaterale tra imprese funziona dal 1991 ed è diventata uno strumento ordinario di gestione della cassa.</p>
+<ul>
+<li><b>Gestita da un'agenzia pubblica, AJPES,</b> con un ciclo ogni mese: le imprese dichiarano i debiti scaduti, il sistema trova i giri e li chiude (<a href="https://unija.com/sl/obvezni-pobot-prek-sistema-epobot/" target="_blank" rel="noopener">ePobot</a>).</li>
+<li><b>Prevista dalla legge:</b> per i debiti scaduti e non pagati la partecipazione è obbligatoria; per gli altri è volontaria.</li>
+<li><b>Risultati 2025:</b> circa 1.000 imprese debitrici ogni mese e circa 58 milioni di euro compensati nell'anno; più della metà delle imprese partecipanti riesce a chiudere almeno una parte dei debiti (<a href="https://www.ajpes.si/Doc/Bonitete/Pobot/Pobot-obvezni-Porocila_2025.pdf" target="_blank" rel="noopener">report AJPES</a>).</li>
+<li><b>Nei primi anni</b> la compensazione ha estinto debiti pari al 7,5% del PIL sloveno (<a href="https://eprints.lse.ac.uk/112151/1/jrfm_14_00452_v5_1_.pdf" target="_blank" rel="noopener">Fleischman e Dini, 2021</a>).</li>
+</ul>
+<p>Sistemi simili esistono in altri Paesi dell'area, come nella Repubblica Srpska in Bosnia, dove dal 2015 al 2020 sono stati compensati circa 446 milioni di euro (<a href="https://www.paragraf.ba/dnevne-vijesti/21082020/21082020-vijest2.html" target="_blank" rel="noopener">Paragraf</a>).</p>
+<p>Anche in Italia la legge di bilancio 2021 ha previsto una piattaforma pubblica di compensazione, che però non è mai stata attivata. Lince offre oggi, su base volontaria e tramite le associazioni, quello che in Slovenia funziona da trent'anni.</p>
+
+<h2>Perché conviene alle imprese</h2>
+<p>L'1% costa meno delle alternative e si paga solo a compensazione avvenuta. I costi delle alternative sono indicativi.</p>
+<div class="tbl"><table>
+<tr><th>Strumento</th><th class="n">Costo tipico su 10.000 €</th></tr>
+<tr><td>Anticipo fatture in banca, 90 giorni</td><td class="n">150-250 €</td></tr>
+<tr><td>Factoring</td><td class="n">100-300 € e oltre</td></tr>
+<tr><td><b>Lince</b></td><td class="n"><b>100 €, senza interessi</b></td></tr>
+</table></div>
+<ul>
+<li><b>Liquidità senza banca:</b> nessun fido, nessuna garanzia, nessun interesse.</li>
+<li><b>Iscrizione gratuita:</b> si paga solo sul compensato.</li>
+<li><b>Valore anche senza giri:</b> un cruscotto con scadenzario, crediti scaduti e tempi medi di incasso.</li>
+<li><b>Più forza verso banche e clienti:</b> chi compensa con regolarità ottiene un rating di liquidità da mostrare alla banca e un bollino "Impresa affidabile".</li>
+<li><b>Nuovi clienti:</b> visibilità come fornitore consigliato verso le altre imprese della rete.</li>
+</ul>
+
+<h2>Perché conviene all'associazione</h2>
+<p>Lince funziona come le convenzioni che le associazioni già offrono ai soci, con una differenza: non vende nulla al socio, gli fa risparmiare soldi.</p>
+<ul>
+<li><b>Quota ricorrente:</b> lo 0,5% del compensato dei propri soci, senza scadenza finché l'impresa resta socia.</li>
+<li><b>Nessun costo e nessuno sviluppo:</b> la piattaforma, l'assistenza tecnica e i documenti sono di Lince.</li>
+<li><b>Il proprio marchio:</b> i soci entrano da un portale con logo e colori dell'associazione.</li>
+<li><b>Fedeltà dei soci:</b> un'impresa che libera cassa tramite l'associazione ha un motivo concreto in più per rinnovare l'iscrizione.</li>
+<li><b>Nuovi soci:</b> le imprese invitate nella rete dai soci sono contatti nuovi a cui proporre l'iscrizione.</li>
+<li><b>Un cruscotto dedicato:</b> quanto hanno risparmiato i propri soci, in forma aggregata, da comunicare nelle assemblee e alla stampa.</li>
+<li><b>Sinergia con i servizi esistenti:</b> chi tiene la contabilità del socio ha già le sue fatture e può caricarle per lui.</li>
+</ul>
+<p>In cambio l'associazione presenta il servizio ai soci e offre un primo supporto.</p>
+
+<h2>Una rete comune tra associazioni</h2>
+<p>Le filiere attraversano le sigle: il fornitore è in un'associazione, il cliente in un'altra. Con i soli iscritti di un'associazione si chiudono pochi giri; mettendo insieme più associazioni se ne chiudono molti di più. Una fetta di una torta grande vale più di una torta piccola tutta per sé.</p>
+<ul>
+<li><b>Una piattaforma, tanti portali:</b> il motore e la rete sono unici, ma ogni associazione ha il proprio ingresso con il proprio marchio.</li>
+<li><b>Marchio neutro:</b> nessuna associazione possiede lo strumento. Le scelte comuni passano da un comitato dei partner.</li>
+<li><b>Dati separati:</b> ogni associazione vede solo i numeri aggregati dei propri soci, mai quelli delle altre.</li>
+<li><b>Ripartizione semplice:</b> in un giro con soci di più associazioni, ognuna riceve lo 0,5% del compensato dei propri soci.</li>
+</ul>
+<p>Le associazioni hanno già creato servizi comuni tra sigle diverse quando c'era un vantaggio concreto per i soci, per esempio nei confidi, nella formazione con Fondartigianato e nella sanità integrativa con San.Arti. Lince propone lo stesso modello per la liquidità.</p>
+
+<h2>Quanto può valere: un esempio</h2>
+<p>Con il 5% dei soci su Lince, ogni impresa libera in media circa <span class="key">16.000 €</span> di cassa l'anno spendendo 160 €. Sono stime, da verificare con un progetto pilota.</p>
+<div class="tbl"><table>
+<tr><th>Associazione</th><th class="n">Imprese su Lince (5%)</th><th class="n">Cassa liberata in un anno</th><th class="n">Quota all'associazione (0,5%)</th></tr>
+<tr><td>Provinciale, 5.000 soci</td><td class="n">250</td><td class="n">4 milioni</td><td class="n">20.000 €</td></tr>
+<tr><td>Nazionale, 280.000 imprese</td><td class="n">14.000</td><td class="n">224 milioni</td><td class="n">1,1 milioni</td></tr>
+</table></div>
+<p>Le ipotesi: circa 200.000 € di crediti aperti per impresa, coerenti con i tempi di pagamento rilevati da Cerved; una parte di questi verso imprese della rete; e circa un giro su cinque che va a buon fine. Più imprese e più associazioni entrano, più giri si chiudono e più cresce il valore per tutti.</p>
+
+<h2>Riservatezza e sicurezza</h2>
+<p>Le imprese non devono temere di mostrare clienti e fornitori.</p>
+<ul>
+<li><b>Nomi cifrati:</b> prima dell'invio la partita IVA diventa un codice illeggibile. Nessuna impresa vede l'intero giro: conosce solo il proprio cliente e il proprio fornitore, che conosceva già. Le altre aziende restano un codice, e i nomi completi sono solo nell'atto conservato da Lince.</li>
+<li><b>Dati minimi:</b> dalla fattura servono solo partita IVA, importo e scadenza. Niente prezzi, descrizioni o righe.</li>
+<li><b>Server in Europa,</b> cancellazione dei dati dopo la compensazione e informativa GDPR chiara.</li>
+<li><b>Rete verificata:</b> ogni impresa è identificata e Lince controlla in automatico l'affidabilità dei giri prima di proporli, per proteggere chi aderisce.</li>
+<li><b>Contabilità semplice e riservata:</b> ogni impresa riceve un estratto di compensazione con un codice del giro e le sole partite che la riguardano, e lo usa per la registrazione contabile. L'atto completo del giro resta archiviato in Lince, da esibire solo se richiesto in caso di controllo.</li>
+<li><b>Documenti in regola:</b> gli atti di compensazione seguono il codice civile e saranno validati da un commercialista e da un avvocato prima dell'avvio.</li>
+</ul>
+
+<h2>Protezione dalle truffe</h2>
+<p>Una rete di compensazione deve essere sicura per chi aderisce: nessuno deve poter usare Lince per far passare fatture false o crediti inesistenti. Per questo i controlli sono parte del servizio.</p>
+<ol>
+<li><b>Imprese identificate:</b> partita IVA verificata e legale rappresentante riconosciuto con SPID o firma digitale.</li>
+<li><b>Solo fatture vere:</b> entrano solo fatture elettroniche passate dal Sistema di Interscambio dell'Agenzia delle Entrate.</li>
+<li><b>Doppia conferma:</b> ogni debito entra in un giro solo se lo confermano sia chi deve pagare sia chi deve incassare.</li>
+<li><b>Controllo automatico dei giri:</b> prima di ogni proposta Lince valuta l'affidabilità del giro; quelli anomali non vengono compensati e passano a una verifica.</li>
+<li><b>Solo crediti commerciali:</b> Lince compensa fatture tra imprese, mai imposte o contributi.</li>
+<li><b>Tracciabilità:</b> ogni operazione resta registrata e un'impresa scorretta può essere sospesa.</li>
+</ol>
+<p>Per l'impresa onesta è un vantaggio: compensa solo con controparti verificate, all'interno di una rete affidabile.</p>
+<h3>Come Lince riconosce un giro anomalo</h3>
+<p>Ogni giro riceve un indice di anomalia da 0 a 100 che combina quattro gruppi di criteri. Nessun segnale da solo basta a bloccare un giro: conta la combinazione, come raccomandano anche le linee guida antiriciclaggio della UIF.</p>
+<div class="tbl"><table>
+<tr><th>Criterio</th><th>Cosa misura</th><th class="n">Peso</th></tr>
+<tr><td>Forma del giro</td><td>Si ripete spesso, si chiude con importi quasi identici o in pochi giorni</td><td class="n">30%</td></tr>
+<tr><td>Profilo delle imprese</td><td>Imprese nate da poco con volumi alti, che fatturano molto e acquistano poco, partita IVA non attiva</td><td class="n">25%</td></tr>
+<tr><td>Legami nascosti</td><td>Stesso conto, sede o amministratori tra imprese che non si dichiarano collegate</td><td class="n">25%</td></tr>
+<tr><td>Contenuto delle fatture</td><td>Settori a rischio, margini nulli, descrizioni generiche, operazioni senza IVA verso l'estero</td><td class="n">20%</td></tr>
+</table></div>
+<p class="f">Indice = 0,30 × forma + 0,25 × profilo + 0,25 × legami + 0,20 × contenuto</p>
+<p>Ogni criterio vale da 0 a 100, in base a quanti segnali scattano e quanto sono forti.</p>
+<div class="tbl"><table>
+<tr><th>Indice</th><th>Cosa succede</th></tr>
+<tr><td>0-39</td><td>Il giro viene proposto normalmente</td></tr>
+<tr><td>40-69</td><td>Una persona lo verifica prima di proporlo</td></tr>
+<tr><td>70-100</td><td>Il giro è bloccato e le imprese vengono verificate</td></tr>
+</table></div>
+<p><b>Segnali che portano sempre a una verifica,</b> qualunque sia l'indice: una partita IVA cessata o un conto corrente identico tra imprese che non si dichiarano collegate.</p>
+<p><b>Giri di gruppo:</b> i giri tra società dello stesso gruppo dichiarato sono normali e vengono valutati a parte, per non bloccare chi fa una gestione di tesoreria legittima.</p>
+<p><b>Taratura:</b> pesi e soglie iniziali sono una proposta. Durante il pilota si misurano con giri di prova e con i casi reali, per ridurre al minimo i giri onesti bloccati per errore.</p>
+<p><b>Riservatezza:</b> i dati più sensibili, come conti e indirizzi, si confrontano in forma cifrata. A Lince arriva il risultato del controllo, non il dato.</p>
+
+<h2>La proposta: un progetto pilota</h2>
+<p>Proponiamo di partire con un pilota di sei mesi in una provincia, con una o più associazioni.</p>
+<ol>
+<li><b>Scelta delle imprese:</b> 100-200 soci di filiere collegate, selezionati insieme all'associazione.</li>
+<li><b>Avvio:</b> portale con il marchio dell'associazione, incontro di presentazione ai soci, supporto al caricamento delle fatture.</li>
+<li><b>Prime compensazioni:</b> chiusure mensili dei giri, con la prima compensazione gratuita per ogni impresa.</li>
+<li><b>Risultati:</b> dopo sei mesi un report con cassa liberata, imprese coinvolte e soddisfazione dei soci, da usare anche nella comunicazione dell'associazione.</li>
+</ol>
+<p>Se i risultati confermano le stime, il servizio si estende alle altre sedi e alle altre associazioni della rete.</p>
+<div class="box"><p><b>Cosa chiediamo all'associazione:</b> presentare Lince ai soci del pilota, indicare un referente e partecipare alla scelta delle regole comuni.</p>
+<p style="margin:0"><b>Cosa offre Lince:</b> piattaforma, assistenza, documenti e lo 0,5% del compensato dei soci.</p></div>
+
+<div class="cta"><a class="btn" href="/">Prova la demo di Lince</a></div>
+<p class="foot">Documento riservato, consultabile solo online. Copia riservata a {{EMAIL}}, {{DATA}}.</p>
+</main>
+<script>
+(()=>{const k='lince-ok-'+{{EMAIL_JS}},b=document.body;
+try{if(localStorage.getItem(k))b.classList.add('ok')}catch(e){}
+document.getElementById('acc').onclick=()=>{b.classList.add('ok');try{localStorage.setItem(k,'1')}catch(e){}};
+// Uscita sempre possibile: pulsante in alto a destra o tasto Esc.
+// Se la presentazione è stata aperta in una nuova scheda la chiude, altrimenti torna all'app.
+const esci=e=>{if(e)e.preventDefault();try{if(document.fullscreenElement)document.exitFullscreen()}catch(x){}
+  try{window.close()}catch(x){}setTimeout(()=>{location.href='/'},150)};
+document.querySelectorAll('.esci-link').forEach(a=>a.addEventListener('click',esci));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')esci(e)});
+const stop=e=>e.preventDefault();
+['contextmenu','copy','cut','dragstart','selectstart'].forEach(t=>document.addEventListener(t,stop));
+document.addEventListener('keydown',e=>{const m=e.ctrlKey||e.metaKey,c=(e.key||'').toLowerCase();
+if((m&&['c','x','s','p','u','a'].includes(c))||(m&&e.shiftKey&&['i','j','c'].includes(c))||e.key==='F12'||e.key==='PrintScreen')e.preventDefault()});
+window.addEventListener('beforeprint',()=>{b.style.display='none'});window.addEventListener('afterprint',()=>{b.style.display=''});
+})();
+</script>
+</body>
+</html>
