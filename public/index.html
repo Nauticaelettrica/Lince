@@ -23,7 +23,9 @@ h3{font-size:17px;margin:0 0 6px}
 p{margin:0 0 12px;max-width:68ch}
 .mute,.note{color:var(--mute)}.note{font-size:14px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(5vw,16px);max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
-.topbar b{font-size:18px;font-weight:800;letter-spacing:.02em}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
+.topbar b{font-size:18px;font-weight:800;letter-spacing:.04em}
+.brand span{font-size:13px;color:var(--mute)}
 .topbar nav{display:flex;gap:10px}
 .topbar a{font:600 15px Manrope,sans-serif;color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:10px;padding:8px 14px}
 .topbar a:hover{background:var(--ink);color:var(--bg)}
@@ -109,7 +111,7 @@ a{color:var(--slate)}
 </head>
 <body>
 <header class="topbar">
-  <b>Lince</b>
+  <div class="brand"><b>LINCE</b><span>Liquidità Integrata Nazionale da Compensazione Elettronica</span></div>
   <nav aria-label="Menu"><a href="/presentazione" target="_blank" rel="noopener">Presentazione</a></nav>
 </header>
 <main>
