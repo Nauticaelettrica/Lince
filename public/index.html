@@ -59,7 +59,11 @@ input[type=number],input[type=search],input[type=date],input[list]{font:16px Man
 .node.ok{background:var(--okbg);border-color:var(--slate)}.node.ok::after{content:" ✓";color:var(--slate)}
 .node.no{background:var(--badbg);border-color:var(--bad);text-decoration:line-through}
 .node.me{outline:2px solid var(--ink)}
-.arr{color:var(--slate);font-weight:800}
+.arr{color:var(--slate);font-weight:700;font-size:13px;white-space:nowrap}.arr .av{display:none}
+.chcap{font-size:13px;color:var(--mute);flex-basis:100%}
+.back{font-size:13px;color:var(--mute)}
+.node small{font-weight:600;color:var(--mute)}
+@media(max-width:600px){.chcap{flex-basis:auto}.chain{flex-wrap:nowrap;flex-direction:column;align-items:flex-start;gap:2px}.arr .ah{display:none}.arr .av{display:inline;padding-left:12px}.back{padding-left:2px}}
 .amt{font-weight:800;font-size:20px;white-space:nowrap;text-align:right}
 .meta{font-size:13px;color:var(--mute);grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .tag{font-size:13px;font-weight:700;border-radius:20px;padding:2px 10px;white-space:nowrap}
@@ -67,7 +71,7 @@ input[type=number],input[type=search],input[type=date],input[list]{font:16px Man
 .card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;display:grid;gap:10px}
 .card.done{border-color:var(--y);box-shadow:inset 6px 0 0 var(--y)}.card.rej{opacity:.7}
 .deal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.deal div{background:var(--panel);border-radius:10px;padding:10px 14px}.deal b{display:block;font-size:20px;white-space:nowrap}.deal span{font-size:14px;color:var(--mute)}
+.deal div{background:var(--panel);border-radius:10px;padding:10px 14px}.deal b{display:block;font-size:20px;white-space:nowrap}.deal .who{display:block;font-size:16px;font-weight:700;color:var(--ink)}.deal span{font-size:14px;color:var(--mute)}
 .co{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:end;margin-bottom:18px}
 .coname{font-size:26px;font-weight:800;line-height:1.1}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -330,7 +334,7 @@ a{color:var(--slate)}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur=n=>'€ '+n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const eur=n=>'€\u00a0'+n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'});
 const it=n=>n.toLocaleString('it-IT');
 const pyFloat=x=>Number.isInteger(x)?x+'.0':String(x);
 const pad=n=>String(n).padStart(2,'0');
@@ -385,7 +389,9 @@ const run=async(invoices,minAmt=0)=>{const co=[],ix=new Map();const id=p=>{let k
 
 // Documenti di un giro approvato: stesso testo e stessi ID di cancella_debiti.py
 const dIt=d=>d?`${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`:'';
-const invLine=a=>`n. ${a.inv.num||'s.n.'}${a.inv.date?' del '+dIt(a.inv.date):''}: ${eur(a.use)} su ${eur(a.inv.imp)}`;
+// Nei documenti resta il formato di prima (senza punto delle migliaia né spazio fisso).
+const eurTxt=n=>'€ '+n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const invLine=a=>`n. ${a.inv.num||'s.n.'}${a.inv.date?' del '+dIt(a.inv.date):''}: ${eurTxt(a.use)} su ${eurTxt(a.inv.imp)}`;
 const invRef=al=>al.map(a=>`${a.inv.num||'s.n.'}:${a.use.toFixed(2)}`).join('|');
 const docsFor=c=>{const ts=c.ts,n=c.nodi.length,min=c.imp;
   return c.nodi.map((deb,i)=>{const cred=c.nodi[(i+1)%n];
@@ -434,16 +440,18 @@ const answer=(c,co,v)=>{const before=status(c);c.ans.set(co,v);const after=statu
   return after};
 
 // Disegno
-const chain=c=>[...c.nodi,c.nodi[0]].map(n=>{const a=c.ans.get(n);
-  return `<span class="node ${a||''} ${n===me?'me':''}" title="${esc(label(n))}">${esc(short(n))}</span>`}).join('<span class="arr">→</span>');
-const tag=c=>{const s=status(c);return s==='done'?'<span class="tag done">Approvata: documenti creati</span>':s==='rej'?'<span class="tag rej">Rifiutata</span>':`<span class="tag wait">${okCount(c)} OK su ${c.nodi.length}</span>`};
+// Catena leggibile: "A deve a → B deve a → C deve a → A"; sul telefono diventa un elenco verticale.
+const chain=c=>{const L=c.nodi.length;return '<span class="chcap">Chi deve a chi:</span>'+[...c.nodi,c.nodi[0]].map((n,i)=>{const a=c.ans.get(n);
+  return `<span class="node ${a||''} ${n===me?'me':''}" title="${esc(label(n))}">${esc(short(n))}${n===me&&i<L?' <small>(tu)</small>':''}</span>`+(i<L?'<span class="arr"><span class="ah">deve a →</span><span class="av">↓ deve a</span></span>':'<span class="back">si torna alla prima: il giro è chiuso</span>')}).join('')};
+const tag=c=>{const s=status(c);return s==='done'?'<span class="tag done">Approvata: documenti creati</span>':s==='rej'?'<span class="tag rej">Rifiutata</span>':`<span class="tag wait">OK ricevuti: ${okCount(c)} su ${c.nodi.length} aziende</span>`};
 
 const drawHero=()=>{const cs=R.cycles;let tot=0,ok=0,d=0,w=0,r=0;
   for(const c of cs){tot+=c.imp;const s=status(c);if(s==='done'){ok+=c.imp;d++}else if(s==='rej')r++;else w++}
   $('kOk').textContent=eur(ok);$('kOkOf').textContent=`su ${eur(tot)} proposti`;$('kBar').style.width=(tot?ok/tot*100:0)+'%';
   $('kAll').textContent=it(cs.length);$('kDone').textContent=it(d);$('kWait').textContent=it(w);$('kRej').textContent=it(r)};
 
-const invList=al=>`<ul class="invs">${al.slice(0,4).map(a=>`<li>${esc(invLine(a))}</li>`).join('')}${al.length>4?`<li>…e altre ${al.length-4} fatture</li>`:''}</ul>`;
+const invUI=a=>`Fattura ${a.inv.num||'s.n.'}${a.inv.date?' del '+dIt(a.inv.date):''}: compensati ${eur(a.use)} su ${eur(a.inv.imp)}`;
+const invList=al=>`<ul class="invs">${al.slice(0,4).map(a=>`<li>${esc(invUI(a))}</li>`).join('')}${al.length>4?`<li>…e altre ${al.length-4} fatture</li>`:''}</ul>`;
 const drawScen=()=>{const only=$('onlyDue').checked,tot=allInv.reduce((a,v)=>a+v.imp,0);
   const card=(k,title,sub)=>{const x=scen[k];if(!x)return'';const on=(k==='due')===only;
     return `<div class="sc ${on?'on':''}"><h3>${title}</h3><span class="note">${sub}</span><span class="v">${eur(x.liq)}</span><span class="note">liquidità sbloccabile se tutte le aziende accettano, giri da almeno ${eur(Math.max(0,+$('minAmt').value||0))}</span>
@@ -469,8 +477,8 @@ const drawCompany=()=>{if(!me){$('coName').textContent='Nessuna azienda con prop
   $('coDocs').disabled=!list.some(c=>status(c)==='done');
   $('coCards').innerHTML=shown.length?shown.slice(0,MAX).map(c=>{const i=c.nodi.indexOf(me),n=c.nodi.length,next=c.nodi[(i+1)%n],prev=c.nodi[(i-1+n)%n],s=status(c),mine=c.ans.get(me);
     return `<div class="card ${s}" data-id="${esc(c.id)}">
-      <div class="cyc" style="border:0;padding:0"><div><h3>Compensazione con ${n-1} ${n-1===1?'azienda':'aziende'}</h3><span class="note">${esc(c.id)}</span></div><div class="amt">${eur(c.imp)}</div></div>
-      <div class="deal"><div><span>Il tuo debito che si estingue, verso</span><b>${eur(c.imp)}</b><span>${esc(label(next))}</span>${invList(c.alloc[i])}</div><div><span>Il tuo credito che cedi, verso</span><b>${eur(c.imp)}</b><span>${esc(label(prev))}</span>${invList(c.alloc[(i-1+n)%n])}</div></div>
+      <div class="cyc" style="border:0;padding:0"><div><h3>Giro tra ${n} aziende, compresa la tua</h3><span class="note">${esc(c.id)}</span></div><div class="amt">${eur(c.imp)}</div></div>
+      <div class="deal"><div><span>Debito che non paghi più, verso</span><span class="who">${esc(label(next))}</span><b>${eur(c.imp)}</b>${invList(c.alloc[i])}</div><div><span>Credito che cedi in cambio, verso</span><span class="who">${esc(label(prev))}</span><b>${eur(c.imp)}</b>${invList(c.alloc[(i-1+n)%n])}</div></div>
       <div class="chain">${chain(c)}</div>
       <div class="btns">${tag(c)}${s==='wait'&&!mine?`<button class="sm" data-a="ok">Do l'OK</button><button class="sm no" data-a="no">Rifiuto</button>`:''}${s==='wait'&&mine==='ok'?'<span class="note">Hai dato l\'OK: si attendono le altre aziende.</span><button class="ghost sm" data-a="sim">Simula gli OK delle altre</button>':''}${s==='done'?'<button class="ghost sm" data-a="doc">Vedi i documenti</button>':''}</div>
     </div>`}).join('')+(shown.length>MAX?`<p class="note">…e altre ${it(shown.length-MAX)} proposte più piccole.</p>`:''):(list.length?'<p>Nessuna proposta in questo gruppo.</p>':'<p>Nessuna proposta di compensazione per questa azienda: non fa parte di nessun giro chiuso.</p>')};
