@@ -105,6 +105,24 @@ a{color:var(--slate)}
 .prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;font-size:14px;margin-top:8px}.prof b{display:block;font-size:18px}
 @media(max-width:760px){.hero,.co{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.deal{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 22px;padding:0;list-style:none;counter-reset:st}
+.steps li{background:var(--panel);border-radius:14px;padding:14px 16px 14px 56px;position:relative;font-size:15px;counter-increment:st}
+.steps li::before{content:counter(st);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;display:grid;place-items:center;font-size:15px}
+.steps b{display:block;font-size:16px}
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.start>div{border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:10px;align-content:start}
+.start .pick{border:2px solid var(--ink)}
+.start h2{font-size:19px;margin:0}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.next{margin-top:22px;border:2px solid var(--ink);border-radius:14px;padding:16px 20px;display:grid;gap:8px}
+.next ol{margin:0;padding-left:22px;display:grid;gap:6px}.next li{max-width:80ch}
+.next .x{justify-self:start}
+.hint{background:var(--panel);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:15px;max-width:none}
+.gl dt{font-weight:800;margin-top:12px}.gl dd{margin:2px 0 0}
+.topbar button{min-height:0;white-space:nowrap;font:600 15px Manrope,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:10px;padding:8px 14px}
+.topbar button:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){.steps,.start{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.brand span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -112,27 +130,44 @@ a{color:var(--slate)}
 <body>
 <header class="topbar">
   <div class="brand"><b>LINCE</b><span>Liquidità Integrata Nazionale da Compensazione Elettronica</span></div>
-  <nav aria-label="Menu"><a href="/presentazione" target="_blank" rel="noopener">Presentazione</a></nav>
+  <nav aria-label="Menu"><button type="button" id="helpBtn">Come funziona</button><a href="/presentazione" target="_blank" rel="noopener">Presentazione</a></nav>
 </header>
 <main>
 <section class="band">
   <h1>Lince compensa debiti e crediti tra aziende</h1>
-  <p class="mute">Carica le fatture elettroniche XML: Lince trova i giri chiusi di debiti (A deve a B, B deve a C, C deve ad A) e propone a ogni azienda del giro di compensare. Quando tutte le aziende di un giro danno l'OK, vengono creati i documenti di cessione del credito. Tutto avviene nel tuo browser: le fatture non vengono inviate a nessuno.</p>
-  <div class="drop" id="drop">
-    <div class="btns">
-      <label class="btn">Scegli fatture XML<input type="file" id="fFiles" accept=".xml,text/xml,application/xml" multiple></label>
-      <label class="btn ghost">Scegli una cartella<input type="file" id="fDir" webkitdirectory multiple></label>
-      <button class="ghost" id="reset" disabled>Ricomincia</button>
+  <p class="mute">Quando più aziende si devono soldi a vicenda in cerchio, i debiti si possono cancellare senza che nessuno paghi. Lince trova questi cerchi nelle fatture.</p>
+  <ol class="steps">
+    <li><b>Carichi le fatture</b>Le fatture elettroniche XML ancora da pagare. Restano nel tuo browser: viene inviato solo il necessario per il calcolo.</li>
+    <li><b>Lince trova i giri</b>Un giro è un cerchio di debiti: A deve a B, B deve a C, C deve ad A. Lo stesso importo si può cancellare da tutti i passaggi.</li>
+    <li><b>Le aziende danno l'OK</b>Ogni azienda del giro accetta o rifiuta. Quando accettano tutte, Lince prepara i documenti di cessione del credito.</li>
+  </ol>
+  <div class="start">
+    <div class="pick">
+      <span class="lbl">Prima volta qui?</span>
+      <h2>Prova con dati di esempio</h2>
+      <p class="note" style="margin:0">Lince crea in pochi secondi un insieme di fatture di aziende inventate e ti mostra cosa succede. Non serve avere fatture.</p>
+      <div class="btns"><button type="button" id="demoBtn">Prova con dati di esempio</button></div>
     </div>
-    <span class="note">Oppure trascina qui i file o la cartella.</span>
-    <span id="status" aria-live="polite">Nessuna fattura caricata.</span>
-    <div class="btns">
-      <label class="field">Data di riferimento<input type="date" id="refDate"></label>
-      <label class="field">Importo minimo compensabile €<input type="number" id="minAmt" value="100" min="0" step="10" style="max-width:180px"></label>
-      <label class="chk"><input type="checkbox" id="onlyDue" checked> Compensa solo le fatture già scadute a questa data</label>
+    <div class="drop" id="drop">
+      <span class="lbl">Hai le fatture?</span>
+      <h2>Carica le tue fatture XML</h2>
+      <div class="btns">
+        <label class="btn">Scegli fatture XML<input type="file" id="fFiles" accept=".xml,text/xml,application/xml" multiple></label>
+        <label class="btn ghost">Scegli una cartella<input type="file" id="fDir" webkitdirectory multiple></label>
+      </div>
+      <span class="note">Oppure trascina qui i file o la cartella.</span>
     </div>
   </div>
-  <details class="gen" id="gen"><summary>Genera un pacchetto di prova per la dimostrazione</summary>
+  <div class="btns" style="margin-top:14px"><span id="status" aria-live="polite">Nessuna fattura caricata.</span><button class="ghost sm" id="reset" disabled>Ricomincia da capo</button></div>
+  <details class="gen" id="opts"><summary>Impostazioni del calcolo (facoltative)</summary>
+    <p class="note">I valori proposti vanno bene nella maggior parte dei casi. Se li cambi, Lince ricalcola i giri.</p>
+    <div class="btns">
+      <label class="field">Data di riferimento<input type="date" id="refDate"></label>
+      <label class="field">Importo minimo di un giro €<input type="number" id="minAmt" value="100" min="0" step="10" style="max-width:180px"></label>
+      <label class="chk"><input type="checkbox" id="onlyDue" checked> Usa solo le fatture già scadute a quella data</label>
+    </div>
+  </details>
+  <details class="gen" id="gen"><summary>Personalizza i dati di esempio (per chi vuole approfondire)</summary>
     <p class="note">Simula le fatture ancora aperte di un tessuto di imprese tarato sui dati italiani, con aziende inventate (partite IVA fittizie che iniziano con 99, nomi "Azienda Demo"). Settori e dimensioni seguono ISTAT: il 95% sono microimprese, ma le grandi pesano molto di più. Le fatture seguono le filiere dentro distretti. I tempi di pagamento seguono Cerved e CRIBIS: meno della metà delle fatture è pagata puntuale, le grandi aziende pagano più tardi e una piccola parte va oltre i 90 giorni di ritardo. Una fattura è nel pacchetto solo se alla data di riferimento non risulta ancora pagata. Stesso numero di partenza, stesso pacchetto. <a href="#fonti" id="srcLink">Fonti e ipotesi</a></p>
     <div class="hide note" id="fonti"><ul>
       <li>Imprese per dimensione e settore, valore aggiunto: <a href="https://www.istat.it/storage/ASI/2025/capitoli/C14.pdf">ISTAT, Annuario statistico italiano 2025, cap. 14</a> (dati 2022).</li>
@@ -164,6 +199,7 @@ a{color:var(--slate)}
       <span>Liquidità sbloccata con le compensazioni approvate</span>
       <span class="big" id="kOk">€ 0,00</span>
       <span id="kOkOf">su € 0,00 proposti</span>
+      <span style="font-size:14px">Sale man mano che le aziende accettano le proposte.</span>
       <div class="meter"><i id="kBar" style="width:0%"></i></div>
     </div>
     <div class="kpis">
@@ -172,6 +208,19 @@ a{color:var(--slate)}
       <div class="kpi"><b id="kWait">0</b><span>in attesa di OK</span></div>
       <div class="kpi"><b id="kRej">0</b><span>rifiutate</span></div>
     </div>
+  </div>
+</section>
+
+<section class="band hide" id="secNext" style="padding-top:0">
+  <div class="next">
+    <h2 style="margin:0">Cosa fare adesso</h2>
+    <ol>
+      <li>Qui sotto vedi <b>quanto si può sbloccare</b> se tutte le aziende accettano.</li>
+      <li>Nella scheda <b>Vista azienda</b> ti metti nei panni di un'azienda: per ogni proposta premi <b>Do l'OK</b> o <b>Rifiuto</b>. Puoi cambiare azienda quando vuoi.</li>
+      <li>Per vedere subito il risultato finale, nella scheda <b>Tutte le proposte</b> premi <b>Tutte le aziende accettano</b>.</li>
+      <li>Nella scheda <b>Documenti di cessione</b> trovi gli atti dei giri approvati da tutti, da scaricare.</li>
+    </ol>
+    <button class="ghost sm x" id="nextGo">Inizia dalla Vista azienda</button>
   </div>
 </section>
 
@@ -193,6 +242,7 @@ a{color:var(--slate)}
   </div>
 
   <div data-view="azienda">
+    <p class="hint">Qui vedi Lince come lo vede una singola azienda. Partiamo da quella con più proposte; puoi sceglierne un'altra con il campo <b>Cambia azienda</b>. Per ogni proposta decidi se dare l'OK o rifiutare: il giro si chiude solo quando accettano tutte le aziende.</p>
     <div class="co">
       <div><span class="note">Stai guardando il cruscotto di</span><div class="coname" id="coName"></div><span class="note" id="coSub"></span></div>
       <label class="field">Cambia azienda<input list="coList" id="coPick" placeholder="Partita IVA o nome" autocomplete="off"></label>
@@ -205,7 +255,7 @@ a{color:var(--slate)}
   </div>
 
   <div data-view="proposte">
-    <p class="note">Ogni catena va letta così: ogni azienda deve alla successiva, l'ultima deve alla prima. L'importo è quanto si cancella da ciascun passaggio. Gli anelli con ✓ hanno già dato l'OK; tocca un'azienda per aprire il suo cruscotto.</p>
+    <p class="hint">L'elenco di tutti i giri trovati. Ogni catena va letta così: ogni azienda deve alla successiva, l'ultima deve alla prima. L'importo è quanto si cancella da ciascun passaggio. Gli anelli con ✓ hanno già dato l'OK; tocca un'azienda per vederla nella Vista azienda.</p>
     <div class="filters">
       <div class="seg" id="pFilter"><button data-f="all" aria-pressed="true">Tutte</button><button data-f="wait">In attesa</button><button data-f="done">Approvate</button><button data-f="rej">Rifiutate</button></div>
       <label class="field" style="flex:1 1 220px">Cerca azienda<input type="search" id="pSearch" placeholder="Partita IVA o nome"></label>
@@ -216,14 +266,14 @@ a{color:var(--slate)}
   </div>
 
   <div data-view="residui">
-    <p class="note">Ogni fattura aperta con quanto è già stato compensato nei giri approvati e quanto resta da pagare normalmente. Le fatture non ancora scadute, se escluse, non vengono toccate.</p>
+    <p class="hint">Ogni fattura aperta con quanto è già stato compensato nei giri approvati e quanto resta da pagare normalmente. Le fatture non ancora scadute, se escluse, non vengono toccate.</p>
     <div class="filters"><label class="field" style="flex:1 1 220px">Cerca azienda o numero di fattura<input type="search" id="rSearch" placeholder="Partita IVA, nome o numero"></label><button class="ghost" id="dlInv">Scarica la situazione delle fatture (.csv)</button></div>
     <p class="note" id="rNote"></p>
     <div class="scroll"><table class="stack"><thead><tr><th>Fattura</th><th>Emessa da</th><th>Intestata a</th><th>Scadenza</th><th class="n">Importo</th><th class="n">Compensato</th><th class="n">Da pagare</th></tr></thead><tbody id="resBody"></tbody></table></div>
   </div>
 
   <div data-view="documenti">
-    <p>I documenti esistono solo per i giri in cui tutte le aziende hanno dato l'OK. Sono bozze da far verificare a un professionista prima dell'uso.</p>
+    <p class="hint">I documenti esistono solo per i giri in cui tutte le aziende hanno dato l'OK. Sono bozze da far verificare a un professionista prima dell'uso.</p>
     <div class="btns">
       <button id="dlCsv">Scarica MASTER_LEDGER_COMPENSAZIONI.csv</button>
       <button class="ghost" id="dlCert">Scarica tutti i certificati (.txt)</button>
@@ -242,6 +292,33 @@ a{color:var(--slate)}
     <div class="ovhead"><div><h2 id="ovT" style="margin:0"></h2><span class="note" id="ovS"></span></div><button class="ghost sm" id="ovX">Chiudi</button></div>
     <div class="ovbody" id="ovB"></div>
     <div class="btns ovfoot"><button class="ghost sm" id="ovDl">Scarica come .txt</button><button class="ghost sm" id="ovCp">Copia il testo</button><span class="note" id="ovM" aria-live="polite"></span></div>
+  </div>
+</div>
+<div class="ov hide" id="help" role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <div class="ovbox" style="width:min(680px,100%)">
+    <div class="ovhead"><h2 id="helpT" style="margin:0">Come funziona Lince</h2><button class="ghost sm" id="helpX">Chiudi</button></div>
+    <div class="ovbody">
+      <h3>L'idea in un esempio</h3>
+      <p>La falegnameria deve 8.000 € al grossista. Il grossista deve 10.000 € al trasportatore. Il trasportatore deve 8.000 € alla falegnameria. Se tutti e tre sono d'accordo, si cancellano 8.000 € da ogni debito: nessuno paga, e al grossista restano da pagare solo 2.000 € al trasportatore.</p>
+      <h3>Come si usa</h3>
+      <ol>
+        <li>Premi <b>Prova con dati di esempio</b>, oppure carica le tue fatture XML.</li>
+        <li>Guarda quanto si può sbloccare nei due scenari.</li>
+        <li>Nella <b>Vista azienda</b> dai l'OK o rifiuta le proposte di un'azienda.</li>
+        <li>Quando tutte le aziende di un giro accettano, scarica i documenti dalla scheda <b>Documenti di cessione</b>.</li>
+      </ol>
+      <h3>Le parole che trovi</h3>
+      <dl class="gl">
+        <dt>Giro</dt><dd>Un cerchio di debiti tra aziende che si chiude: ogni azienda deve alla successiva e l'ultima deve alla prima.</dd>
+        <dt>Proposta di compensazione</dt><dd>Un giro trovato da Lince, con l'importo che si può cancellare da tutti i suoi passaggi.</dd>
+        <dt>OK</dt><dd>Il consenso di un'azienda. Il giro vale solo con l'OK di tutte; basta un rifiuto per annullarlo.</dd>
+        <dt>Liquidità sbloccata</dt><dd>I soldi che le aziende non devono più pagare né aspettare, grazie ai giri approvati.</dd>
+        <dt>Documenti di cessione</dt><dd>Le bozze degli atti con cui ogni azienda cede il proprio credito per estinguere il proprio debito. Vanno fatte verificare da un professionista.</dd>
+        <dt>Debiti residui</dt><dd>Quanto resta da pagare normalmente su ogni fattura dopo le compensazioni.</dd>
+        <dt>Data di riferimento e fatture scadute</dt><dd>Di solito si compensano solo le fatture già scadute a una certa data. Si può cambiare in <b>Impostazioni del calcolo</b>.</dd>
+      </dl>
+    </div>
+    <div class="btns ovfoot"><button class="sm" id="helpDemo">Prova con dati di esempio</button></div>
   </div>
 </div>
 <div class="toast hide" id="toast" role="status"></div>
@@ -438,12 +515,12 @@ const compute=async()=>{const has=loaded.length>0,my=++seq;
     // si calcola prima lo scenario non attivo, poi quello attivo (che assegna le fatture ai giri)
     const other=only?loaded:dueL;$('status').textContent=base+' Calcolo dei giri in corso…';
     try{const [R0,Ra]=await Promise.all([run(other,minA),run(elig,minA)]);if(my!==seq)return;scen={[only?'all':'due']:stat(R0,other)};R1=Ra}
-    catch(e){if(my!==seq)return;R=null;$('status').textContent=base+' Calcolo non riuscito: '+e.message+'.';for(const id of ['hero','secMain','secScen'])$(id).classList.add('hide');return}
+    catch(e){if(my!==seq)return;R=null;$('status').textContent=base+' Calcolo non riuscito: '+e.message+'.';for(const id of ['hero','secMain','secScen','secNext'])$(id).classList.add('hide');return}
     $('status').textContent=base}
   if(has)$('status').textContent+=only?` Scadute al ${dIt(ref)} e quindi compensabili: ${it(elig.length)}.`:' Tutte le fatture sono compensabili.';
   R=R1;
   if(R)scen[only?'due':'all']=stat(R,elig);
-  for(const id of ['hero','secMain','secScen'])$(id).classList.toggle('hide',!has);
+  for(const id of ['hero','secMain','secScen','secNext'])$(id).classList.toggle('hide',!has);
   if(!R)return;
   byCo=new Map();R.cycles.forEach((c,i)=>{for(const n of c.nodi){if(!byCo.has(n))byCo.set(n,[]);byCo.get(n).push(i)}});
   const cos=[...byCo].sort((a,b)=>b[1].length-a[1].length);
@@ -571,11 +648,11 @@ const gMsg=t=>{$('gMsg').textContent=t};
 $('gRun').addEventListener('click',async()=>{
   const N=num('gN',10,200000),A=num('gA',10,50000),D=num('gD',1,8),pin=num('gIn',0,100)/100,med=num('gMed',10,1e6),seed=num('gSeed',0,2147483647),en=num('gEn',0,5),fu=num('gFu',0,10);
   const ref=$('refDate').value||todayISO();
-  $('gRun').disabled=true;gMsg('Generazione e calcolo in corso…');await new Promise(r=>setTimeout(r,30));
+  $('gRun').disabled=$('demoBtn').disabled=true;$('status').textContent='Preparo i dati di esempio…';gMsg('Generazione e calcolo in corso…');await new Promise(r=>setTimeout(r,30));
   const t0=performance.now();const g=generate({N,A,D,pin,med,seed,ref,en,fu});pack=g.out;
   names=new Map();info=new Map();for(const a of g.az){names.set('IT'+a.piva,a.nome);info.set('IT'+a.piva,a.s==='F'?`Carburante: distributore locale · distretto demo ${DIST[a.d]}`:a.s==='E'?`Energia: multiutility locale · distretto demo ${DIST[a.d]}`:`${SECT.find(s=>s[0]===a.s)[1]} · impresa ${SIZE[a.k][0]} · distretto demo ${DIST[a.d]}`)}
   loaded=pack.map(f=>({deb:'IT'+f.d.piva,cred:'IT'+f.c.piva,imp:f.imp,num:'DEMO-'+String(f.num).padStart(6,'0'),date:f.date,due:f.due}));errors=[];await compute();
-  if(!R){gMsg('Pacchetto generato, ma il calcolo sul server non è riuscito: vedi il messaggio sopra.');$('gRun').disabled=false;$('gZip').disabled=false;return}
+  if(!R){gMsg('Pacchetto generato, ma il calcolo sul server non è riuscito: vedi il messaggio sopra.');$('gRun').disabled=$('demoBtn').disabled=false;$('gZip').disabled=false;return}
   const inside=pack.filter(f=>f.c.d===f.d.d).length/pack.length,imps=pack.map(f=>f.imp).sort((a,b)=>a-b),dueN=pack.filter(f=>f.due<=ref).length;
   const prop=R?R.cycles.reduce((s,c)=>s+c.imp*c.nodi.length,0):0,openTot=imps.reduce((s,x)=>s+x,0);
   gMsg(`Pacchetto di prova: ${it(pack.length)} fatture aperte tra ${it(A)} aziende, calcolato in ${((performance.now()-t0)/1000).toFixed(1)} secondi.`+(pack.length<N?' Con questi parametri non è stato possibile generarne di più.':''));
@@ -593,7 +670,7 @@ $('gRun').addEventListener('click',async()=>{
     if(fu)cmp.push([it(g.fuelOpen)+' su '+it(g.fuelB),'fatture carburante aperte, su quelle emesse'])}
   $('gProf').innerHTML=[...cmp,[it(g.issued),'fatture emesse in 12 mesi'],[it(g.paidN),'già pagate: escluse'],[it(dueN),'aperte e già scadute'],[Math.round(g.onTime*100)+'%','pagate puntuali (CRIBIS: 43%)'],[g.payDays.map(x=>Math.round(x)).join(' · '),'giorni medi di pagamento micro · piccole · medie · grandi (Cerved: 50 · 57 · 63 · 73)'],[Math.round(inside*100)+'%','dentro lo stesso distretto'],[eur(imps[Math.floor(imps.length/2)]),'importo mediano'],[eur(imps[Math.floor(imps.length*.99)]),'1% delle fatture supera'],[(openTot?Math.round(prop/openTot*100):0)+'%','dell\'importo aperto entra nei giri proposti']].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
   $('status').textContent+=' Dati inventati.';
-  $('gRun').disabled=false;$('gZip').disabled=false;
+  $('gRun').disabled=$('demoBtn').disabled=false;$('gZip').disabled=false;
   $('result-top').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 $('scen').addEventListener('click',e=>{const b=e.target.closest('button[data-scen]');if(!b)return;$('onlyDue').checked=b.dataset.scen==='due';compute();toast('Scenario cambiato: le proposte sono state ricalcolate e le risposte azzerate.')});
 $('srcLink').addEventListener('click',e=>{e.preventDefault();$('fonti').classList.toggle('hide')});
@@ -647,7 +724,10 @@ const csvCell=c=>/[",\r\n]/.test(c)?`"${c.replace(/"/g,'""')}"`:c;
 const csvOf=d=>[['TIMESTAMP','ID_MATCH','ID_TRANSFER','DEBITORE','CREDITORE','IMPORTO','POSIZIONE','FATTURE_NUMERO_IMPORTO'],...d.map(x=>x.row)].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
 const certOf=d=>d.map(c=>`### ${c.name}\n${c.text}\n`).join('\n');
 const msg=t=>{$('outMsg').textContent=t};
-let dl=null;
+// Fuori da Claude (per esempio sul sito) il file si scarica direttamente dal browser.
+const browserDl={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+let dl=window.claude?.use?null:browserDl;
 window.claude?.use?.('downloads').then(d=>{dl=d;if(!d)for(const i of ['dlCsv','dlCert','gZip','dlInv'])$(i).classList.add('hide')}).catch(()=>{});
 const save=async(filename,data,say=msg)=>{if(!dl){say('Il download non è disponibile qui: usa "Copia registro".');return}
   try{await dl.save({filename,data});say(`${filename} pronto.`)}catch(e){say('Download annullato o non riuscito.')}};
@@ -667,6 +747,14 @@ $('coDocs').addEventListener('click',()=>{const d=doneDocs().filter(x=>x.deb===m
 $('dlInv').addEventListener('click',()=>{const u=usedMap();const rows=[['NUMERO','DATA','SCADENZA','CEDENTE','CESSIONARIO','IMPORTO','COMPENSATO','DA_PAGARE','COMPENSABILE']].concat(allInv.map(v=>{const used=u.get(v)||0;return [String(v.num||''),v.date||'',v.due||'',v.cred,v.deb,v.imp.toFixed(2),used.toFixed(2),Math.max(0,v.imp-used).toFixed(2),v.ok?'SI':'NO (non scaduta)']}));
   save('SITUAZIONE_FATTURE.csv',rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n',t=>{$('rNote').textContent=t})});
 $('cpCsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csvOf(doneDocs()));msg('Registro copiato: incollalo in Excel o in un file .csv.')}catch(e){msg('Copia non riuscita.')}});
+// Aiuto per chi usa Lince la prima volta
+const help=$('help'),openHelp=()=>{help.classList.remove('hide');$('helpX').focus()},closeHelp=()=>help.classList.add('hide');
+$('helpBtn').addEventListener('click',openHelp);$('helpX').addEventListener('click',closeHelp);
+help.addEventListener('click',e=>{if(e.target===help)closeHelp()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!help.classList.contains('hide'))closeHelp()});
+const demo=()=>{closeHelp();$('gRun').click()};
+$('demoBtn').addEventListener('click',demo);$('helpDemo').addEventListener('click',demo);
+$('nextGo').addEventListener('click',()=>{go('azienda');$('secMain').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 setView();compute();
 }
 </script>
