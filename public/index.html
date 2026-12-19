@@ -127,39 +127,94 @@ a{color:var(--slate)}
 .topbar button:hover{background:var(--ink);color:var(--bg)}
 @media(max-width:760px){.steps,.start{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.brand span{display:none}}
+/* GUIDA: tappe colorate. Ogni tappa ha il suo colore, uguale nell'indice, nella barra in alto, nel banner e nei riquadri Guida. */
+:root{--t1:light-dark(#1d4ed8,#86a8ff);--t2:light-dark(#15803d,#5fd08a);--t3:light-dark(#c2410c,#ff9a5c);--t4:light-dark(#7c3aed,#b79cff);--t5:light-dark(#0f766e,#4fd1c5)}
+.tappa,#result-top{--tc:var(--t1);scroll-margin-top:130px}
+.brand .demochip{font-style:normal;align-self:center;background:var(--y);color:#101418;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:5px;padding:1px 6px}
+#t2{--tc:var(--t2)}#t3{--tc:var(--t3)}#t4{--tc:var(--t4)}#secMain{--tc:var(--t5)}
+.demobar{background:#101418;color:#fff;font-size:14px;padding:8px max(5vw,16px);text-align:center}
+.demobar b{background:var(--y);color:#101418;border-radius:6px;padding:1px 8px;margin-right:8px;letter-spacing:.06em}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg)}
+.trail{display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line);overflow-x:auto}
+.trail a{--tc:var(--t1);flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:700;white-space:nowrap}
+.trail a::before{content:"";height:6px;border-radius:3px;background:var(--tc);opacity:.3}
+.trail a.done::before{opacity:.7}
+.trail a.cur{color:var(--tc)}.trail a.cur::before{opacity:1;height:8px}
+.trail a.off{pointer-events:none;color:var(--line)}
+.trail a span{overflow:hidden;text-overflow:ellipsis}
+.tbanner{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;background:var(--tc);color:var(--bg);border-radius:14px;padding:12px 20px;margin:0 0 18px}
+.tbanner .tnum{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.tbanner .tname{font-size:20px;font-weight:800}
+.lead{font-size:18px;max-width:72ch}
+.guida{position:relative;border:2px solid var(--tc);border-left-width:8px;background:color-mix(in srgb,var(--tc) 9%,var(--bg));border-radius:14px;padding:14px 20px;margin:0 0 20px}
+.guida .glbl{display:inline-block;background:var(--tc);color:var(--bg);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.guida .glbl::before{content:"➜ "}
+.guida h2{color:var(--tc)}
+.guida p:last-child,.guida ol:last-child{margin-bottom:0}
+.guida ol{margin:0 0 12px;padding-left:22px;display:grid;gap:6px}.guida li{max-width:80ch}
+.tappa .hint{border-left:6px solid var(--tc);background:color-mix(in srgb,var(--tc) 9%,var(--bg));border-radius:0 10px 10px 0}
+.indice{list-style:none;padding:0!important;margin:14px 0 0!important;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.indice a{--tc:var(--t1);display:grid;gap:2px;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-top:8px solid var(--tc);border-radius:10px;padding:10px 12px;height:100%;font-size:14px}
+.indice a b{color:var(--tc);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.indice a em{font-style:normal;color:var(--mute);font-size:13px}
+.trail a[data-t="2"],.indice a[data-t="2"]{--tc:var(--t2)}.trail a[data-t="3"],.indice a[data-t="3"]{--tc:var(--t3)}.trail a[data-t="4"],.indice a[data-t="4"]{--tc:var(--t4)}.trail a[data-t="5"],.indice a[data-t="5"]{--tc:var(--t5)}
+.iam{border:2px solid var(--tc);border-radius:14px;padding:18px 22px;display:grid;gap:10px}
+.iam .who{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.15}
+.iam .who span{color:var(--tc)}
+.iam dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:4px 0 0}
+.iam dl div{background:var(--panel);border-radius:10px;padding:10px 14px}.iam dt{font-size:13px;color:var(--mute)}.iam dd{margin:0;font-weight:800;font-size:18px}
+#secMain .tabs button[aria-selected=true]{color:var(--tc);border-bottom-color:var(--tc)}
+@media(max-width:760px){.indice{grid-template-columns:minmax(0,1fr)}.trail a{font-size:12px}.tbanner .tname{font-size:18px}}
+@media(max-width:520px){.trail a span{display:none}.trail a.cur span{display:block}.trail a.cur{flex:3 1 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="demobar" role="note"><b>DEMO</b> Questa non è la piattaforma Lince vera e propria: è un esempio di come funzionerà. Aziende, partite IVA e fatture sono inventate.</div>
+<div class="sticky">
 <header class="topbar">
-  <div class="brand"><b>LINCE</b><span>Liquidità Integrata Nazionale da Compensazione Elettronica</span></div>
+  <div class="brand"><b>LINCE</b><i class="demochip" title="Versione dimostrativa">DEMO</i><span>Liquidità Integrata Nazionale da Compensazione Elettronica</span></div>
   <nav aria-label="Menu"><button type="button" id="helpBtn">Come funziona</button><a href="/presentazione" target="_blank" rel="noopener">Presentazione</a></nav>
 </header>
+<nav class="trail" id="trail" aria-label="Tappe della guida"></nav>
+</div>
 <main>
-<section class="band">
-  <h1>Lince compensa debiti e crediti tra aziende</h1>
-  <p class="mute">Quando più aziende si devono soldi a vicenda in cerchio, i debiti si possono cancellare senza che nessuno paghi. Lince trova questi cerchi nelle fatture.</p>
-  <ol class="steps">
-    <li><b>Carichi le fatture</b>Le fatture elettroniche XML ancora da pagare. Restano nel tuo browser: viene inviato solo il necessario per il calcolo.</li>
-    <li><b>Lince trova i giri</b>Un giro è un cerchio di debiti: A deve a B, B deve a C, C deve ad A. Lo stesso importo si può cancellare da tutti i passaggi.</li>
-    <li><b>Le aziende danno l'OK</b>Ogni azienda del giro accetta o rifiuta. Quando accettano tutte, Lince prepara i documenti di cessione del credito.</li>
-  </ol>
+<section class="band tappa" id="t1" data-t="1" data-name="Cos'è Lince">
+  <div class="tbanner"><span class="tnum">Tappa 1 di 5</span><span class="tname">Cos'è Lince e a cosa serve</span></div>
+  <h1>Lince compensa le fatture tra aziende per liberare liquidità</h1>
+  <p class="lead">Molte aziende aspettano di incassare e intanto devono pagare. Spesso i debiti formano un cerchio: A deve a B, B deve a C, C deve ad A. Lince trova questi cerchi nelle fatture e li propone alle aziende: se tutte sono d'accordo, i debiti si cancellano a vicenda senza che nessuno tiri fuori soldi. Il risultato è <b>più liquidità a disposizione</b>, perché quei soldi non servono più per pagare e non bisogna più aspettarli.</p>
+  <p class="lead">In pratica Lince ti permette di <b>usare le fatture che devi incassare come se fossero liquidità</b>, per pagare le fatture dei tuoi fornitori. Invece di aspettare che i clienti ti paghino per poter pagare a tua volta, il tuo credito verso un cliente estingue il tuo debito verso un fornitore.</p>
+  <div class="guida">
+    <span class="glbl">Guida</span>
+    <h2>Come leggere questa pagina</h2>
+    <p>Questa pagina è una <b>guida passo passo</b>. Scorrendo verso il basso trovi le tappe in ordine, ognuna con il suo colore. I riquadri come questo, con l'etichetta <b>Guida</b>, sono le istruzioni: ti dicono cosa guardare e cosa premere. Tutto il resto è un esempio di come apparirà la piattaforma.</p>
+    <p>La barra colorata in alto ti dice sempre a che tappa sei arrivato.</p>
+    <ol class="indice" id="indice"></ol>
+  </div>
+</section>
+
+<section class="band tappa" id="t2" data-t="2" data-name="Crea lo scenario">
+  <div class="tbanner"><span class="tnum">Tappa 2 di 5</span><span class="tname">Crea lo scenario di prova</span></div>
+  <div class="guida">
+    <span class="glbl">Guida</span>
+    <p>Per vedere Lince al lavoro servono delle fatture. Premi <b>Crea lo scenario di prova</b>: Lince inventa in pochi secondi migliaia di fatture ancora da pagare tra aziende immaginarie e cerca i cerchi di debiti. Quando ha finito, la pagina scende da sola alla tappa 3.</p>
+  </div>
   <div class="start">
     <div class="pick">
-      <span class="lbl">Prima volta qui?</span>
-      <h2>Prova con dati di esempio</h2>
-      <p class="note" style="margin:0">Lince crea in pochi secondi un insieme di fatture di aziende inventate e ti mostra cosa succede. Non serve avere fatture.</p>
-      <div class="btns"><button type="button" id="demoBtn">Prova con dati di esempio</button></div>
+      <span class="lbl">Consigliato</span>
+      <h2>Scenario di prova</h2>
+      <p class="note" style="margin:0">Fatture di aziende inventate, tarate sui dati italiani. Non serve avere fatture.</p>
+      <div class="btns"><button type="button" id="demoBtn">Crea lo scenario di prova</button></div>
     </div>
     <div class="drop" id="drop">
-      <span class="lbl">Hai le fatture?</span>
-      <h2>Carica le tue fatture XML</h2>
+      <span class="lbl">Facoltativo</span>
+      <h2>Prova con le tue fatture XML</h2>
       <div class="btns">
         <label class="btn">Scegli fatture XML<input type="file" id="fFiles" accept=".xml,text/xml,application/xml" multiple></label>
         <label class="btn ghost">Scegli una cartella<input type="file" id="fDir" webkitdirectory multiple></label>
       </div>
-      <span class="note">Oppure trascina qui i file o la cartella.</span>
+      <span class="note">Oppure trascina qui i file o la cartella. Restano nel tuo browser: viene inviato solo il necessario per il calcolo.</span>
     </div>
   </div>
   <div class="btns" style="margin-top:14px"><span id="status" aria-live="polite">Nessuna fattura caricata.</span><button class="ghost sm" id="reset" disabled>Ricomincia da capo</button></div>
@@ -196,9 +251,17 @@ a{color:var(--slate)}
     <p class="note" id="gMsg" aria-live="polite"></p>
     <div class="prof" id="gProf"></div>
   </details>
+</section>
 
+<section class="band tappa hide" id="t3" data-t="3" data-name="Quanto si sblocca">
   <div id="result-top"></div>
-  <div class="hero hide" id="hero">
+  <div class="tbanner"><span class="tnum">Tappa 3 di 5</span><span class="tname">Il risultato: quanto si può sbloccare</span></div>
+  <div class="guida">
+    <span class="glbl">Guida</span>
+    <p>Lo scenario è pronto. La lastra gialla mostra la liquidità già sbloccata dai giri che tutte le aziende hanno approvato: all'inizio è zero, perché nessuno ha ancora risposto, e sale man mano che arrivano gli OK.</p>
+    <p>Sotto trovi <b>quanto si può sbloccare</b> se tutte le aziende accettano, in due scenari: <b>Solo fatture già scadute</b> compensa solo i debiti che andavano già pagati; <b>Anche le fatture non ancora scadute</b> include quelle future, che si compensano alla loro scadenza, e di solito sblocca molto di più. Per cambiare premi <b>Usa questo scenario nel cruscotto</b>: quello attivo ha il bordo scuro, e le risposte già date si azzerano.</p>
+  </div>
+  <div class="hero" id="hero">
     <div class="slab">
       <span>Liquidità sbloccata con le compensazioni approvate</span>
       <span class="big" id="kOk">€ 0,00</span>
@@ -213,25 +276,7 @@ a{color:var(--slate)}
       <div class="kpi"><b id="kRej">0</b><span>rifiutate</span></div>
     </div>
   </div>
-</section>
-
-<section class="band hide" id="secNext" style="padding-top:0">
-  <div class="next">
-    <h2 style="margin:0">Cosa fare adesso</h2>
-    <ol>
-      <li>Qui sotto vedi <b>quanto si può sbloccare</b> se tutte le aziende accettano, in due scenari: <b>Solo fatture già scadute</b> compensa solo i debiti che andavano già pagati alla data di riferimento; <b>Anche le fatture non ancora scadute</b> include quelle future, che si compensano alla loro scadenza, e di solito sblocca molto di più.</li>
-      <li>Scegli lo scenario con cui lavorare premendo <b>Usa questo scenario nel cruscotto</b>: quello attivo ha il bordo scuro. Cambiando scenario Lince ricalcola le proposte e azzera le risposte già date.</li>
-      <li>Nella scheda <b>Vista azienda</b> ti metti nei panni di un'azienda: per ogni proposta premi <b>Do l'OK</b> o <b>Rifiuto</b>. Puoi cambiare azienda quando vuoi.</li>
-      <li>Un giro si chiude solo quando accettano <b>tutte</b> le sue aziende, ma nella demo le altre non possono rispondere. Per vedere come finisce un giro, dopo il tuo OK premi <b>Simula gli OK delle altre</b> sulla stessa proposta: Lince fa accettare anche le altre aziende del giro, la proposta diventa <b>Approvata</b>, la cifra gialla in alto sale e compare il pulsante <b>Vedi i documenti</b>. Lo stesso pulsante, <b>Simula gli OK mancanti</b>, c'è su ogni giro nella scheda <b>Tutte le proposte</b>.</li>
-      <li>Per vedere il risultato finale di tutti i giri insieme, nella scheda <b>Tutte le proposte</b> premi <b>Tutte le aziende accettano</b>, oppure <b>Risposte casuali</b> per simulare anche qualche rifiuto.</li>
-      <li>Nella scheda <b>Documenti di cessione</b> trovi gli atti dei giri approvati da tutti, da scaricare.</li>
-    </ol>
-    <button class="ghost sm x" id="nextGo">Inizia dalla Vista azienda</button>
-  </div>
-</section>
-
-<section class="band hide" id="secScen" style="padding-top:0">
-  <h2>Quanto si può sbloccare: due scenari a confronto</h2>
+  <h2 style="margin-top:28px">Quanto si può sbloccare: due scenari a confronto</h2>
   <div class="scen" id="scen"></div>
 </section>
 
@@ -239,7 +284,27 @@ a{color:var(--slate)}
   <div class="warn"><h2>Fatture non lette</h2><p>Questi file sono stati scartati e non entrano nel calcolo:</p><ul id="errList"></ul></div>
 </section>
 
-<section class="band hide" id="secMain">
+<section class="band tappa hide" id="t4" data-t="4" data-name="Chi sei">
+  <div class="tbanner"><span class="tnum">Tappa 4 di 5</span><span class="tname">Chi sei in questa prova</span></div>
+  <div class="guida">
+    <span class="glbl">Guida</span>
+    <p>Da qui in avanti ti metti nei panni di una delle aziende dello scenario, come farà ogni impresa iscritta alla piattaforma. Ti abbiamo assegnato quella con più proposte di compensazione.</p>
+  </div>
+  <div class="iam" id="iam"></div>
+  <div class="btns" style="margin-top:14px"><button type="button" id="nextGo">Vai alla tappa 5: rispondi alle proposte</button><button type="button" class="ghost" id="iamChange">Scegli un'altra azienda</button></div>
+</section>
+
+<section class="band tappa hide" id="secMain" data-t="5" data-name="Rispondi">
+  <div class="tbanner"><span class="tnum">Tappa 5 di 5</span><span class="tname">Rispondi alle proposte e chiudi i giri</span></div>
+  <div class="guida">
+    <span class="glbl">Guida</span>
+    <ol>
+      <li>Nella scheda <b>Vista azienda</b>, per ogni proposta premi <b>Do l'OK</b> o <b>Rifiuto</b>.</li>
+      <li>Un giro si chiude solo quando accettano <b>tutte</b> le sue aziende, ma in questa prova le altre non possono rispondere. Dopo il tuo OK premi <b>Simula gli OK delle altre</b>: la proposta diventa <b>Approvata</b>, la cifra gialla della tappa 3 sale e compare <b>Vedi i documenti</b>.</li>
+      <li>Nella scheda <b>Tutte le proposte</b> premi <b>Tutte le aziende accettano</b> per vedere il risultato finale di tutti i giri, oppure <b>Risposte casuali</b> per simulare anche qualche rifiuto.</li>
+      <li>Nella scheda <b>Debiti residui</b> vedi quanto resta da pagare su ogni fattura, e in <b>Documenti di cessione</b> le bozze degli atti dei giri approvati.</li>
+    </ol>
+  </div>
   <div class="tabs" role="tablist">
     <button role="tab" data-v="azienda">Vista azienda</button>
     <button role="tab" data-v="proposte">Tutte le proposte</button>
@@ -248,7 +313,7 @@ a{color:var(--slate)}
   </div>
 
   <div data-view="azienda">
-    <p class="hint">Qui vedi Lince come lo vede una singola azienda. Partiamo da quella con più proposte; puoi sceglierne un'altra con il campo <b>Cambia azienda</b>. Per ogni proposta decidi se dare l'OK o rifiutare: il giro si chiude solo quando accettano tutte le aziende.</p>
+    <p class="hint">Questo è il cruscotto della tua azienda, come lo vedrà ogni impresa sulla piattaforma. Per ogni proposta decidi se dare l'OK o rifiutare: il giro si chiude solo quando accettano tutte le aziende. Puoi metterti nei panni di un'altra azienda con il campo <b>Cambia azienda</b>.</p>
     <div class="co">
       <div><span class="note">Stai guardando il cruscotto di</span><div class="coname" id="coName"></div><span class="note" id="coSub"></span></div>
       <label class="field">Cambia azienda<input list="coList" id="coPick" placeholder="Partita IVA o nome" autocomplete="off"></label>
@@ -308,7 +373,7 @@ a{color:var(--slate)}
       <p>La falegnameria deve 8.000 € al grossista. Il grossista deve 10.000 € al trasportatore. Il trasportatore deve 8.000 € alla falegnameria. Se tutti e tre sono d'accordo, si cancellano 8.000 € da ogni debito: nessuno paga, e al grossista restano da pagare solo 2.000 € al trasportatore.</p>
       <h3>Come si usa</h3>
       <ol>
-        <li>Premi <b>Prova con dati di esempio</b>, oppure carica le tue fatture XML.</li>
+        <li>Premi <b>Crea lo scenario di prova</b>, oppure carica le tue fatture XML.</li>
         <li>Guarda quanto si può sbloccare nei due scenari.</li>
         <li>Nella <b>Vista azienda</b> dai l'OK o rifiuta le proposte di un'azienda.</li>
         <li>Per chiudere un giro nella demo premi <b>Simula gli OK delle altre</b>: le altre aziende del giro accettano al posto tuo.</li>
@@ -325,7 +390,7 @@ a{color:var(--slate)}
         <dt>Data di riferimento e fatture scadute</dt><dd>Di solito si compensano solo le fatture già scadute a una certa data. Si può cambiare in <b>Impostazioni del calcolo</b>.</dd>
       </dl>
     </div>
-    <div class="btns ovfoot"><button class="sm" id="helpDemo">Prova con dati di esempio</button></div>
+    <div class="btns ovfoot"><button class="sm" id="helpDemo">Crea lo scenario di prova</button></div>
   </div>
 </div>
 <div class="toast hide" id="toast" role="status"></div>
@@ -507,7 +572,16 @@ const drawDocs=()=>{const d=doneDocs();
 const drawView=()=>{for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===view);
   for(const v of document.querySelectorAll('[data-view]'))v.classList.toggle('hide',v.dataset.view!==view);
   if(!R)return;({azienda:drawCompany,proposte:drawProposals,residui:drawResidual,documenti:drawDocs})[view]()};
-const refresh=()=>{if(R){drawHero();drawScen();drawView()}};
+const drawMe=()=>{const el=$('iam');if(!me){el.innerHTML='<p>Con queste fatture non ci sono giri chiusi da compensare: nessuna azienda ha proposte.</p>';return}
+  const list=(byCo.get(me)||[]).map(i=>R.cycles[i]),pot=list.reduce((a,c)=>a+c.imp,0);
+  const myDebt=allInv.filter(v=>v.deb===me&&v.ok),myCred=allInv.filter(v=>v.cred===me&&v.ok);
+  const parts=(info.get(me)||'').split(' · ').filter(Boolean),demo=!!pack;
+  const sett=parts.find(x=>!/^impresa |^distretto /.test(x)),dim=parts.find(x=>/^impresa /.test(x)),dist=parts.find(x=>/^distretto /.test(x));
+  const box=(t,v)=>v?`<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`:'';
+  el.innerHTML=`<div class="who">Tu sei <span>${esc(names.get(me)||me)}</span></div>
+    <p style="margin:0">${demo?`Sei un'impresa demo, inventata per questa prova${dist?`: lavori nel ${esc(dist)}`:''}${sett?`, nel settore ${esc(sett.toLowerCase())}`:''}${dim?`, e sei un'${esc(dim)}`:''}.`:'Sei una delle aziende presenti nelle fatture caricate.'} Lince ha trovato <b>${it(list.length)} proposte di compensazione</b> che ti riguardano: se tutte le aziende dei giri accettano, sblocchi <b>${eur(pot)}</b> di liquidità.</p>
+    <dl>${box(demo?'Partita IVA (fittizia)':'Partita IVA',me)}${box('Settore',sett)}${box('Dimensione',dim&&dim.replace(/^impresa /,''))}${box('Distretto',dist&&dist.replace(/^distretto demo /,''))}${box('Fatture da pagare',`${it(myDebt.length)} · ${eur(myDebt.reduce((a,v)=>a+v.imp,0))}`)}${box('Fatture da incassare',`${it(myCred.length)} · ${eur(myCred.reduce((a,v)=>a+v.imp,0))}`)}</dl>`};
+const refresh=()=>{if(R){drawHero();drawScen();drawMe();drawView()}};
 const go=v=>{if(location.hash.slice(1)!==v)location.hash=v;view=v;drawView()};
 const pickCompany=co=>{me=co;cf='todo';$('coPick').value='';go('azienda');refresh()};
 
@@ -526,12 +600,12 @@ const compute=async()=>{const has=loaded.length>0,my=++seq;
     // si calcola prima lo scenario non attivo, poi quello attivo (che assegna le fatture ai giri)
     const other=only?loaded:dueL;$('status').textContent=base+' Calcolo dei giri in corso…';
     try{const [R0,Ra]=await Promise.all([run(other,minA),run(elig,minA)]);if(my!==seq)return;scen={[only?'all':'due']:stat(R0,other)};R1=Ra}
-    catch(e){if(my!==seq)return;R=null;$('status').textContent=base+' Calcolo non riuscito: '+e.message+'.';for(const id of ['hero','secMain','secScen','secNext'])$(id).classList.add('hide');return}
+    catch(e){if(my!==seq)return;R=null;$('status').textContent=base+' Calcolo non riuscito: '+e.message+'.';for(const id of ['t3','t4','secMain'])$(id).classList.add('hide');trailNow();return}
     $('status').textContent=base}
   if(has)$('status').textContent+=only?` Scadute al ${dIt(ref)} e quindi compensabili: ${it(elig.length)}.`:' Tutte le fatture sono compensabili.';
   R=R1;
   if(R)scen[only?'due':'all']=stat(R,elig);
-  for(const id of ['hero','secMain','secScen','secNext'])$(id).classList.toggle('hide',!has);
+  for(const id of ['t3','t4','secMain'])$(id).classList.toggle('hide',!has);trailNow();
   if(!R)return;
   byCo=new Map();R.cycles.forEach((c,i)=>{for(const n of c.nodi){if(!byCo.has(n))byCo.set(n,[]);byCo.get(n).push(i)}});
   const cos=[...byCo].sort((a,b)=>b[1].length-a[1].length);
@@ -765,7 +839,22 @@ help.addEventListener('click',e=>{if(e.target===help)closeHelp()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!help.classList.contains('hide'))closeHelp()});
 const demo=()=>{closeHelp();$('gRun').click()};
 $('demoBtn').addEventListener('click',demo);$('helpDemo').addEventListener('click',demo);
-$('nextGo').addEventListener('click',()=>{go('azienda');$('secMain').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+$('nextGo').addEventListener('click',()=>{go('azienda');$('secMain').scrollIntoView({behavior:smooth()})});
+$('iamChange').addEventListener('click',()=>{go('azienda');$('secMain').scrollIntoView({behavior:smooth()});setTimeout(()=>$('coPick').focus({preventScroll:true}),400)});
+// Guida: indice, barra delle tappe e tappa corrente
+const TAPPE=[...document.querySelectorAll('.tappa')];
+const DESC={1:'Cos\'è e a cosa serve',2:'Crei le fatture di prova',3:'Vedi quanta liquidità si libera',4:'Scopri quale azienda sei',5:'Rispondi alle proposte'};
+$('indice').innerHTML=TAPPE.map(t=>`<li><a href="#${t.id}" data-t="${t.dataset.t}"><b>Tappa ${t.dataset.t}</b>${esc(t.dataset.name)}<em>${DESC[t.dataset.t]}</em></a></li>`).join('');
+$('trail').innerHTML=''+TAPPE.map(t=>`<a href="#${t.id}" data-t="${t.dataset.t}" title="Tappa ${t.dataset.t}: ${esc(t.dataset.name)}"><span>${t.dataset.t}. ${esc(t.dataset.name)}</span></a>`).join('');
+document.addEventListener('click',e=>{const a=e.target.closest('.trail a,.indice a');if(!a)return;e.preventDefault();const t=document.querySelector(a.getAttribute('href'));
+  if(t.classList.contains('hide')){toast('Questa tappa si apre dopo aver creato lo scenario nella tappa 2.');$('t2').scrollIntoView({behavior:smooth()});return}
+  t.scrollIntoView({behavior:smooth()})});
+let curT=1;
+function trailNow(){const y=innerHeight*.35;let c=1;for(const t of TAPPE)if(!t.classList.contains('hide')&&t.getBoundingClientRect().top<y)c=+t.dataset.t;curT=c;
+  for(const a of document.querySelectorAll('.trail a,.indice a')){const t=+a.dataset.t,off=document.querySelector(a.getAttribute('href')).classList.contains('hide');
+    a.classList.toggle('off',off&&a.closest('.trail'));a.classList.toggle('cur',t===c&&!!a.closest('.trail'));a.classList.toggle('done',t<c);if(a.closest('.trail'))a.setAttribute('aria-current',t===c?'step':'false')}}
+addEventListener('scroll',()=>requestAnimationFrame(trailNow),{passive:true});addEventListener('resize',trailNow);trailNow();
 setView();compute();
 }
 </script>
